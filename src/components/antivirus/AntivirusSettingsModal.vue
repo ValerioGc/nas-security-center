@@ -2,10 +2,11 @@
 
 import { computed, ref, watch, toRaw } from 'vue';
 import { useI18n } from '@/i18n';
-import type { AntivirusSettings, ScanKind } from '@/types';
+import type { AntivirusSchedule, AntivirusSettings, LifecycleScan, ScanKind } from '@/types';
 
 import { NasSwitch, randomUuid } from '@valeriogc/nas-base-app';
 import { usePowerSchedule } from '@/composables/usePowerSchedule';
+import CollapsibleCard from '@/components/common/CollapsibleCard.vue';
 import CommonModal from '@/components/common/CommonModal.vue';
 import ScanOptionsForm from '@/components/antivirus/ScanOptionsForm.vue';
 
@@ -31,6 +32,7 @@ const tabs = computed(() =>
 type Tab = 'general' | 'scheduler' | 'scans' | 'quarantine';
 const tab = ref<Tab>(props.settings.enabled ? 'scheduler' : 'general');
 const confirmingDisable = ref(false);
+const addedJob = ref<string | null>(null);
 const power = usePowerSchedule();
 const invalidSchedules = computed(
   () =>
@@ -54,9 +56,39 @@ const days = [
 watch(open, (value) => {
   if (value) {
     draft.value = structuredClone(toRaw(props.settings));
+    addedJob.value = null;
     void power.load();
   }
 });
+
+function dayLabel(day: string) {
+  const key = days.find((item) => item.id === day)?.key ?? 'everyday';
+  return t.value.antivirus.days[key];
+}
+
+function lifecycleStatus(scan: LifecycleScan) {
+  return scan.enabled
+    ? `${t.value.antivirus.stateOn} · ${t.value.antivirus.kinds[scan.kind]}`
+    : t.value.antivirus.stateOff;
+}
+
+function jobSummary(job: AntivirusSchedule) {
+  return [t.value.antivirus.kinds[job.kind], dayLabel(job.day), job.time].join(' · ');
+}
+
+function jobTone(job: AntivirusSchedule) {
+  if (draft.value.schedulerEnabled && power.conflict(job) === 'off') {
+    return 'warning';
+  }
+  return job.enabled ? 'on' : 'off';
+}
+
+function jobStatus(job: AntivirusSchedule) {
+  if (jobTone(job) === 'warning') {
+    return t.value.antivirus.stateConflict;
+  }
+  return job.enabled ? t.value.antivirus.stateOn : t.value.antivirus.stateOff;
+}
 
 if (open.value) {
   void power.load();
@@ -69,8 +101,10 @@ function submit() {
 }
 
 function addJob() {
+  const id = randomUuid();
+  addedJob.value = id;
   draft.value.schedules.push({
-    id: randomUuid(),
+    id,
     enabled: true,
     kind: 'quick',
     day: '*',
@@ -106,10 +140,10 @@ function keyboard(event: KeyboardEvent) {
 </script>
 
 <template>
-  <CommonModal v-model="open" :title="t.antivirus.settings">
-    <form id="antivirus_settings_form" @submit.prevent="submit">
+  <CommonModal v-model="open" :title="t.antivirus.settings" wide>
+    <form id="antivirus_settings_form" class="antivirus_settings" @submit.prevent="submit">
       <div
-        class="app_toolbar"
+        class="app_toolbar settings_tabs"
         role="tablist"
         :aria-label="t.antivirus.settings"
         @keydown="keyboard"
@@ -131,8 +165,13 @@ function keyboard(event: KeyboardEvent) {
         </button>
       </div>
 
-      <div :id="`antivirus_panel_${tab}`" role="tabpanel" :aria-labelledby="`antivirus_tab_${tab}`">
-        <div v-if="tab === 'general'" class="page_panel" data-testid="antivirus_general">
+      <div
+        :id="`antivirus_panel_${tab}`"
+        class="settings_panel"
+        role="tabpanel"
+        :aria-labelledby="`antivirus_tab_${tab}`"
+      >
+        <div v-if="tab === 'general'" class="settings_section" data-testid="antivirus_general">
           <div class="general_state" :class="{ 'general_state--on': settings.enabled }">
             <strong>{{ settings.enabled ? t.antivirus.enabled : t.antivirus.disabled }}</strong>
             <p class="muted">
@@ -180,153 +219,187 @@ function keyboard(event: KeyboardEvent) {
           </div>
         </div>
 
-        <div v-else-if="tab === 'scheduler'" class="page_panel">
-          <NasSwitch
-            v-model="draft.schedulerEnabled"
-            :label="t.antivirus.schedulerEnabled"
-            testid="antivirus_scheduler"
-          />
+        <div v-else-if="tab === 'scheduler'" class="settings_section">
+          <section class="settings_group" :aria-label="t.antivirus.lifecycleTitle">
+            <header class="settings_group_heading">
+              <h3>{{ t.antivirus.lifecycleTitle }}</h3>
+              <p class="muted">{{ t.antivirus.lifecycleNote }}</p>
+            </header>
 
-          <p class="muted">{{ t.antivirus.scheduleNote }}</p>
+            <CollapsibleCard
+              v-for="phase in lifecycleScans"
+              :key="phase"
+              :title="t.antivirus[phase]"
+              :status="lifecycleStatus(draft[phase])"
+              :tone="draft[phase].enabled ? 'on' : 'off'"
+              :testid="`antivirus_${phase}_card`"
+            >
+              <NasSwitch
+                v-model="draft[phase].enabled"
+                :label="t.antivirus.lifecycleEnabled"
+                :testid="`antivirus_${phase}`"
+              />
 
-          <p v-if="power.state.value === 'loading'">
-            <output>{{ t.antivirus.powerLoading }}</output>
-          </p>
+              <label v-if="draft[phase].enabled" class="field">
+                {{ t.antivirus.scanType }}
+                <select
+                  v-model="draft[phase].kind"
+                  name="scan_kind"
+                  :data-testid="`antivirus_${phase}_kind`"
+                >
+                  <option v-for="kind in kinds" :key="kind" :value="kind">
+                    {{ t.antivirus.kinds[kind] }}
+                  </option>
+                </select>
+              </label>
 
-          <p v-else-if="power.state.value === 'unavailable'" role="alert">
-            {{ t.antivirus.powerUnavailable }}
-          </p>
+              <label
+                v-if="draft[phase].enabled && ['file', 'custom'].includes(draft[phase].kind)"
+                class="field"
+              >
+                {{ t.antivirus.paths }}
+                <textarea
+                  name="scan_paths"
+                  :value="draft[phase].paths.join('\n')"
+                  required
+                  rows="2"
+                  @input="
+                    draft[phase].paths = ($event.target as HTMLTextAreaElement).value
+                      .split('\n')
+                      .map((path) => path.trim())
+                      .filter(Boolean)
+                  "
+                ></textarea>
+              </label>
+            </CollapsibleCard>
+          </section>
 
-          <fieldset v-for="phase in lifecycleScans" :key="phase" class="page_panel surface_card">
+          <section class="settings_group" :aria-label="t.antivirus.schedulesTitle">
+            <header class="settings_group_heading">
+              <h3>{{ t.antivirus.schedulesTitle }}</h3>
+              <p class="muted">{{ t.antivirus.scheduleNote }}</p>
+            </header>
+
             <NasSwitch
-              v-model="draft[phase].enabled"
-              :label="t.antivirus[phase]"
-              :testid="`antivirus_${phase}`"
+              v-model="draft.schedulerEnabled"
+              :label="t.antivirus.schedulerEnabled"
+              testid="antivirus_scheduler"
             />
 
-            <label v-if="draft[phase].enabled" class="field">
-              {{ t.antivirus.scanType }}
-              <select
-                v-model="draft[phase].kind"
-                name="scan_kind"
-                :data-testid="`antivirus_${phase}_kind`"
-              >
-                <option v-for="kind in kinds" :key="kind" :value="kind">
-                  {{ t.antivirus.kinds[kind] }}
-                </option>
-              </select>
-            </label>
-
-            <label
-              v-if="draft[phase].enabled && ['file', 'custom'].includes(draft[phase].kind)"
-              class="field"
-            >
-              {{ t.antivirus.paths }}
-              <textarea
-                name="scan_paths"
-                :value="draft[phase].paths.join('\n')"
-                required
-                rows="2"
-                @input="
-                  draft[phase].paths = ($event.target as HTMLTextAreaElement).value
-                    .split('\n')
-                    .map((path) => path.trim())
-                    .filter(Boolean)
-                "
-              ></textarea>
-            </label>
-          </fieldset>
-
-          <p class="muted">{{ t.antivirus.lifecycleNote }}</p>
-
-          <fieldset
-            v-for="(job, index) in draft.schedules"
-            :key="job.id"
-            class="page_panel surface_card"
-          >
-            <legend>{{ t.antivirus.job }} {{ index + 1 }}</legend>
-            <NasSwitch v-model="job.enabled" :label="t.antivirus.jobEnabled" />
-            <label class="field">
-              {{ t.antivirus.scanType }}
-              <select v-model="job.kind" name="job_kind">
-                <option v-for="kind in kinds" :key="kind" :value="kind">
-                  {{ t.antivirus.kinds[kind] }}
-                </option>
-              </select>
-            </label>
-            <label class="field"
-              >{{ t.antivirus.day
-              }}<select v-model="job.day" name="job_day">
-                <option v-for="day in days" :key="day.id" :value="day.id">
-                  {{ t.antivirus.days[day.key] }}
-                </option>
-              </select></label
-            >
-            <label class="field"
-              >{{ t.antivirus.time
-              }}<input v-model="job.time" name="job_time" type="time" required />
-            </label>
-            <label v-if="job.kind === 'file' || job.kind === 'custom'" class="field">
-              {{ t.antivirus.paths }}
-              <textarea
-                name="job_paths"
-                :value="job.paths.join('\n')"
-                required
-                rows="2"
-                :placeholder="t.antivirus.pathsHint"
-                @input="
-                  job.paths = ($event.target as HTMLTextAreaElement).value
-                    .split('\n')
-                    .map((path) => path.trim())
-                    .filter(Boolean)
-                "
-              ></textarea>
-            </label>
-
-            <p v-if="draft.schedulerEnabled && power.conflict(job)" role="alert">
-              {{ power.conflict(job) === 'off' ? t.antivirus.powerOff : t.antivirus.powerSoon }}
+            <p v-if="power.state.value === 'loading'" class="muted">
+              <output>{{ t.antivirus.powerLoading }}</output>
             </p>
+
+            <p v-else-if="power.state.value === 'unavailable'" class="alert" role="alert">
+              {{ t.antivirus.powerUnavailable }}
+            </p>
+
+            <CollapsibleCard
+              v-for="(job, index) in draft.schedules"
+              :key="job.id"
+              :title="`${t.antivirus.job} ${index + 1}`"
+              :description="jobSummary(job)"
+              :status="jobStatus(job)"
+              :tone="jobTone(job)"
+              :open="job.id === addedJob || jobTone(job) === 'warning'"
+              :testid="`antivirus_job_${index}`"
+            >
+              <NasSwitch v-model="job.enabled" :label="t.antivirus.jobEnabled" />
+
+              <div class="settings_fields">
+                <label class="field">
+                  {{ t.antivirus.scanType }}
+                  <select v-model="job.kind" name="job_kind">
+                    <option v-for="kind in kinds" :key="kind" :value="kind">
+                      {{ t.antivirus.kinds[kind] }}
+                    </option>
+                  </select>
+                </label>
+                <label class="field">
+                  {{ t.antivirus.day }}
+                  <select v-model="job.day" name="job_day">
+                    <option v-for="day in days" :key="day.id" :value="day.id">
+                      {{ t.antivirus.days[day.key] }}
+                    </option>
+                  </select>
+                </label>
+                <label class="field">
+                  {{ t.antivirus.time }}
+                  <input v-model="job.time" name="job_time" type="time" required />
+                </label>
+              </div>
+
+              <label v-if="job.kind === 'file' || job.kind === 'custom'" class="field">
+                {{ t.antivirus.paths }}
+                <textarea
+                  name="job_paths"
+                  :value="job.paths.join('\n')"
+                  required
+                  rows="2"
+                  :placeholder="t.antivirus.pathsHint"
+                  @input="
+                    job.paths = ($event.target as HTMLTextAreaElement).value
+                      .split('\n')
+                      .map((path) => path.trim())
+                      .filter(Boolean)
+                  "
+                ></textarea>
+              </label>
+
+              <p
+                v-if="draft.schedulerEnabled && power.conflict(job)"
+                class="alert"
+                :class="{ alert_warning: power.conflict(job) !== 'off' }"
+                role="alert"
+              >
+                {{ power.conflict(job) === 'off' ? t.antivirus.powerOff : t.antivirus.powerSoon }}
+              </p>
+
+              <button
+                type="button"
+                class="action_button danger"
+                @click="draft.schedules.splice(index, 1)"
+              >
+                {{ t.remove }}
+              </button>
+            </CollapsibleCard>
 
             <button
               type="button"
-              class="action_button danger"
-              @click="draft.schedules.splice(index, 1)"
+              class="action_button"
+              :disabled="draft.schedules.length >= 20"
+              @click="addJob"
             >
-              {{ t.remove }}
+              {{ t.antivirus.addJob }}
             </button>
-          </fieldset>
+          </section>
+        </div>
 
-          <button
-            type="button"
-            class="action_button"
-            :disabled="draft.schedules.length >= 20"
-            @click="addJob"
-          >
-            {{ t.antivirus.addJob }}
-          </button>
+        <div v-else-if="tab === 'quarantine'" class="settings_section">
+          <div class="settings_group surface_card quarantine_card">
+            <NasSwitch v-model="draft.autoQuarantine" :label="t.antivirus.autoQuarantine" />
+            <p class="muted">{{ t.antivirus.quarantineNote }}</p>
+          </div>
         </div>
-        <div v-else-if="tab === 'quarantine'" class="page_panel">
-          <NasSwitch v-model="draft.autoQuarantine" :label="t.antivirus.autoQuarantine" />
-          <p class="muted">{{ t.antivirus.quarantineNote }}</p>
-        </div>
-        <div v-else class="page_panel scan_cards" :aria-label="t.antivirus.scanCards">
-          <section
+
+        <div v-else class="settings_section" :aria-label="t.antivirus.scanCards">
+          <p class="muted">{{ t.antivirus.scanCards }}</p>
+          <CollapsibleCard
             v-for="kind in kinds"
             :key="kind"
-            class="surface_card scan_card"
-            :data-testid="`antivirus_options_${kind}`"
+            class="scan_card"
+            :title="t.antivirus.kinds[kind]"
+            :description="t.antivirus.scope[kind]"
+            :testid="`antivirus_options_${kind}`"
           >
-            <header>
-              <h3>{{ t.antivirus.kinds[kind] }}</h3>
-              <p class="muted">{{ t.antivirus.scope[kind] }}</p>
-            </header>
             <ScanOptionsForm v-model="draft[kind]" :kind="kind" />
-          </section>
-          <section class="surface_card scan_card" data-testid="antivirus_scanned_archive">
-            <header>
-              <h3>{{ t.antivirus.scannedArchive }}</h3>
-              <p class="muted">{{ t.antivirus.scannedArchiveNote }}</p>
-            </header>
+          </CollapsibleCard>
+          <CollapsibleCard
+            class="scan_card"
+            :title="t.antivirus.scannedArchive"
+            :description="t.antivirus.scannedArchiveNote"
+            testid="antivirus_scanned_archive"
+          >
             <button
               type="button"
               class="action_button"
@@ -336,7 +409,7 @@ function keyboard(event: KeyboardEvent) {
             >
               {{ t.antivirus.forgetScanned }}
             </button>
-          </section>
+          </CollapsibleCard>
         </div>
       </div>
     </form>
@@ -358,6 +431,61 @@ function keyboard(event: KeyboardEvent) {
 
 <style scoped lang="scss">
 
+.antivirus_settings {
+  display: grid;
+  gap: 18px;
+}
+
+.settings_tabs {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--nas-border);
+
+  [aria-selected='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.settings_section {
+  display: grid;
+  gap: 22px;
+}
+
+.settings_group {
+  display: grid;
+  gap: 10px;
+}
+
+.settings_group_heading {
+  display: grid;
+  gap: 4px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.settings_fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.settings_section > .action_button,
+.settings_group > .action_button,
+.collapsible_card .action_button {
+  justify-self: start;
+}
+
 .general_state {
   display: grid;
   gap: 6px;
@@ -371,37 +499,22 @@ function keyboard(event: KeyboardEvent) {
   }
 }
 
-.page_panel > .action_button {
-  justify-self: start;
-}
-
 .general_confirm {
   color: var(--nas-foreground);
 }
 
-.scan_cards {
-  gap: 14px;
-}
-
-.scan_card {
-  display: grid;
-  gap: 4px;
+.quarantine_card {
   padding: 16px 18px;
 
-  header {
-    display: grid;
-    gap: 4px;
-  }
-
-  h3 {
+  p {
     margin: 0;
-    font-size: 15px;
+    line-height: 1.5;
   }
+}
 
-  :deep(.page_panel) {
-    margin-bottom: 0;
-    padding: 12px 0 0;
-  }
+.scan_card :deep(.page_panel) {
+  margin-bottom: 0;
+  padding: 0;
 }
 
 </style>

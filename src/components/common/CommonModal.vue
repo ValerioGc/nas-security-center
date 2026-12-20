@@ -6,9 +6,10 @@ import closeIcon from '@/assets/icons/close.svg?url';
 
 interface Props {
   title: string;
+  wide?: boolean;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), { wide: false });
 
 const open = defineModel<boolean>({ required: true });
 
@@ -18,7 +19,7 @@ const { t } = useI18n();
 
 <template>
   <NasModal v-if="open" :label="title" @close="open = false">
-    <section class="modal surface_card">
+    <section class="modal surface_card" :class="{ modal_wide: wide }">
       <div class="card_heading">
         <h2>{{ title }}</h2>
         <button type="button" class="close" :aria-label="t.close" @click="open = false">
@@ -43,6 +44,10 @@ const { t } = useI18n();
   width: min(560px, 100%);
   padding: 0;
   color: inherit;
+
+  &.modal_wide {
+    width: min(820px, 100%);
+  }
 }
 
 .close {

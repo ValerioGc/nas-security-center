@@ -11,8 +11,9 @@ NAS and how.
   does so when its box is ticked; after 30 days a file is checked again. The settings icon, on the
   right of the title, opens the tabs General (turning on and off, with confirmation), Schedule,
   Scans (one card per kind, plus "Files already checked" to forget them) and Quarantine; while off
-  it shows General only. The jobs follow the time zone of the NAS and work with the app closed too.
-  Quarantine is manual at first, with an automatic option, restore without overwriting and
+  it shows General only. Every card opens on request and starts closed. The scheduled scans follow
+  the time zone of the NAS and work with the app closed too.
+  Quarantine is automatic by default and can be turned off, with restore without overwriting and
   permanent deletion with confirmation. Results, threats and errors produce notifications of the
   launcher. Turning it off stops FreshClam and the jobs, keeping packages and quarantine.
 - **Access**: notification of refused sign-ins, blocking of the address after failed attempts,

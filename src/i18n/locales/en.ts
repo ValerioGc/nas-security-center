@@ -328,9 +328,15 @@ export const en: typeof it = {
     deleteNote: 'The quarantined file will be permanently deleted. This cannot be undone.',
     autoQuarantine: 'Automatic quarantine',
     quarantineNote:
-      'Detected files can be isolated in a private folder on the NAS. By default, threats are reported and quarantine is manual.',
+      'Detected files are isolated in a private folder on the NAS, where they can be restored or deleted. Without automatic quarantine, threats are only reported.',
     bootScan: 'Scan at OS startup',
     shutdownScan: 'Scan at OS shutdown',
+    lifecycleTitle: 'Startup and shutdown',
+    schedulesTitle: 'Scheduled scans',
+    lifecycleEnabled: 'Run the scan',
+    stateOn: 'On',
+    stateOff: 'Off',
+    stateConflict: 'NAS off',
     lifecycleNote:
       'Each scan uses the options of its selected type. At startup the NAS is available once the scan ends. Shutdown and restart wait for it to finish, up to 24 hours.',
     powerLoading: 'Reading power rules',
@@ -339,10 +345,10 @@ export const en: typeof it = {
     powerSoon: 'Shutdown or restart is scheduled within 30 minutes. The scan may be interrupted.',
     schedulerEnabled: 'Enable periodic scans',
     scheduleNote:
-      'Times use the NAS timezone. Jobs use the options of their chosen scan type. If a scan is already running, the job is skipped and a notification is recorded.',
-    job: 'Job',
-    jobEnabled: 'Job enabled',
-    addJob: 'Add job',
+      'Times use the NAS timezone. Each scheduled scan uses the options of its scan type. If a scan is already running, the scheduled one is skipped and a notification is recorded.',
+    job: 'Scheduled scan',
+    jobEnabled: 'Scheduled scan enabled',
+    addJob: 'Add scheduled scan',
     day: 'Day',
     time: 'Time',
     kinds: {

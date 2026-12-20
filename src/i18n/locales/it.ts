@@ -330,9 +330,15 @@ export const it = {
       'Il file in quarantena sarà eliminato definitivamente. L’operazione non può essere annullata.',
     autoQuarantine: 'Quarantena automatica',
     quarantineNote:
-      'I file rilevati possono essere isolati in una cartella privata sul NAS. Per impostazione predefinita le minacce vengono segnalate e la quarantena è manuale.',
+      'I file rilevati vengono isolati in una cartella privata sul NAS, da cui possono essere ripristinati o eliminati. Senza quarantena automatica le minacce vengono solo segnalate.',
     bootScan: "Scansione all'avvio del sistema",
     shutdownScan: 'Scansione allo spegnimento del sistema',
+    lifecycleTitle: 'Avvio e spegnimento',
+    schedulesTitle: 'Scansioni pianificate',
+    lifecycleEnabled: 'Esegui la scansione',
+    stateOn: 'Attiva',
+    stateOff: 'Disattivata',
+    stateConflict: 'NAS spento',
     lifecycleNote:
       'Ogni scansione usa le opzioni del tipo selezionato. All’avvio il NAS è disponibile al termine della scansione. Spegnimento e riavvio attendono la sua conclusione, al massimo 24 ore.',
     powerLoading: 'Lettura delle regole di alimentazione in corso',
@@ -344,9 +350,9 @@ export const it = {
     schedulerEnabled: 'Abilita scansioni periodiche',
     scheduleNote:
       'Gli orari seguono il fuso orario del NAS. Le scansioni pianificate usano le opzioni del tipo scelto. Con una scansione già in corso, quella pianificata viene saltata e notificata.',
-    job: 'Job',
-    jobEnabled: 'Job attivo',
-    addJob: 'Aggiungi job',
+    job: 'Scansione pianificata',
+    jobEnabled: 'Scansione pianificata attiva',
+    addJob: 'Aggiungi scansione pianificata',
     day: 'Giorno',
     time: 'Orario',
     kinds: {

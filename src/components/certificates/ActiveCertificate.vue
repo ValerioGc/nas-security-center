@@ -38,12 +38,12 @@ const { t } = useI18n();
     </header>
     <dl class="certificate_details">
       <dt>{{ t.certificateSubject }}</dt>
-      <dd>{{ certificate.subject }}</dd>
+      <dd class="nas_selectable">{{ certificate.subject }}</dd>
       <dt>{{ t.certificateIssuer }}</dt>
-      <dd>{{ certificate.issuer }}</dd>
+      <dd class="nas_selectable">{{ certificate.issuer }}</dd>
       <dt>{{ t.certificateNames }}</dt>
       <dd>
-        <ul class="certificate_names" data-testid="certificate_names">
+        <ul class="certificate_names nas_selectable" data-testid="certificate_names">
           <li v-for="name in certificate.names" :key="name">{{ name }}</li>
         </ul>
       </dd>

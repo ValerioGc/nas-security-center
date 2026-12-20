@@ -478,11 +478,14 @@ test('antivirus installs on request, scans files and saves periodic jobs in tabb
   await page.screenshot({ path: '/tmp/nas-antivirus-settings-scans.png' });
   await dialog.getByRole('tab', { name: 'Pianificazione' }).click();
   await dialog.getByTestId('antivirus_scheduler_switch').click();
+  await dialog.getByTestId('antivirus_bootScan_card').locator('summary').click();
   await dialog.getByTestId('antivirus_bootScan_switch').click();
   await dialog.getByTestId('antivirus_bootScan_kind').selectOption('full');
+  await dialog.getByTestId('antivirus_shutdownScan_card').locator('summary').click();
   await dialog.getByTestId('antivirus_shutdownScan_switch').click();
   await dialog.getByTestId('antivirus_shutdownScan_kind').selectOption('quick');
-  await dialog.getByRole('button', { name: 'Aggiungi job' }).click();
+  await dialog.getByRole('button', { name: 'Aggiungi scansione pianificata' }).click();
+  await expect(dialog.getByTestId('antivirus_job_0')).toHaveAttribute('open', '');
   await dialog.getByRole('button', { name: 'Salva', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const requests = await asked(page);
@@ -567,6 +570,7 @@ test('a custom scan skips the unchanged files when asked, and the settings forge
   await expect(dialog.getByTestId('antivirus_scanned_archive')).toContainText(
     'File già controllati',
   );
+  await dialog.getByTestId('antivirus_scanned_archive').locator('summary').click();
   await dialog.getByTestId('antivirus_forget').click();
   await expect(dialog).toHaveCount(0);
   expect(await asked(page)).toContainEqual(['antivirus-forget', undefined]);

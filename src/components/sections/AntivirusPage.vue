@@ -349,7 +349,7 @@ s
       <p>
         {{ confirmation?.action === 'restore' ? t.antivirus.restoreNote : t.antivirus.deleteNote }}
       </p>
-      <p>{{ confirmation?.entry.detection.path }}</p>
+      <p class="nas_selectable">{{ confirmation?.entry.detection.path }}</p>
       <template #footer>
         <button type="button" class="action_button" @click="confirmationOpen = false">
           {{ t.cancel }}

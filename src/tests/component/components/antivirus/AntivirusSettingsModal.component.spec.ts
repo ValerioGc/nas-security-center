@@ -19,15 +19,16 @@ it('edits a draft, manages jobs and sends settings only on save', async () => {
   });
   await wrapper
     .findAll('button')
-    .find((button) => button.text() === 'Aggiungi job')
+    .find((button) => button.text() === 'Aggiungi scansione pianificata')
     ?.trigger('click');
   expect(settings.schedules).toHaveLength(0);
-  await wrapper.findAll('input[type="checkbox"]')[0]?.setValue(true);
-  await wrapper.findAll('input[type="checkbox"]')[3]?.setValue(false);
-  await wrapper.findAll('select')[1]?.setValue('Mon');
-  await wrapper.get('select').setValue('custom');
-  await wrapper.get('textarea').setValue('/srv/storage/a\n/srv/storage/b');
-  await wrapper.get('input[type="time"]').setValue('04:25');
+  await wrapper.get('[data-testid="antivirus_scheduler"]').setValue(true);
+  const job = wrapper.get('[data-testid="antivirus_job_0"]');
+  await job.get('input[type="checkbox"]').setValue(false);
+  await job.get('select[name="job_day"]').setValue('Mon');
+  await job.get('select[name="job_kind"]').setValue('custom');
+  await job.get('textarea').setValue('/srv/storage/a\n/srv/storage/b');
+  await job.get('input[type="time"]').setValue('04:25');
   await wrapper.get('form').trigger('submit');
   expect(wrapper.emitted('save')?.[0]?.[0]).toMatchObject({
     schedules: [
@@ -35,17 +36,20 @@ it('edits a draft, manages jobs and sends settings only on save', async () => {
         id: expect.stringMatching(
           /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/,
         ),
+        enabled: false,
         kind: 'custom',
+        day: 'Mon',
         time: '04:25',
         paths: ['/srv/storage/a', '/srv/storage/b'],
       },
     ],
+    schedulerEnabled: true,
   });
   await wrapper
     .findAll('button')
     .find((button) => button.text() === 'Rimuovi')
     ?.trigger('click');
-  expect(wrapper.findAll('fieldset')).toHaveLength(2);
+  expect(wrapper.findAll('[data-testid^="antivirus_job_"]')).toHaveLength(0);
   await wrapper.get('[data-tab="quarantine"]').trigger('click');
   await wrapper.get('input[type="checkbox"]').setValue(true);
   await wrapper.get('form').trigger('submit');
@@ -160,6 +164,72 @@ it('turns the antivirus off only after a confirmation', async () => {
   await wrapper.get('[data-testid="antivirus_disable"]').trigger('click');
   await wrapper.get('[data-testid="antivirus_disable_confirm"]').trigger('click');
   expect(wrapper.emitted('toggle')).toEqual([[false]]);
+  wrapper.unmount();
+});
+
+it('shows every card closed with its state, and opens a new scheduled scan', async () => {
+  vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+  const settings = antivirusStatus(true).settings;
+  settings.bootScan = { enabled: true, kind: 'full', paths: [] };
+  settings.schedules = [
+    { id: 'one', enabled: false, kind: 'quick', day: 'Mon', time: '02:30', paths: [] },
+  ];
+  const wrapper = mount(AntivirusSettingsModal, {
+    props: { modelValue: true, settings, busy: false },
+  });
+  await flushPromises();
+  const card = (testid: string) => wrapper.get(`[data-testid="${testid}"]`);
+  const isOpen = (testid: string) => (card(testid).element as HTMLDetailsElement).open;
+
+  expect(wrapper.get('.modal').classes()).toContain('modal_wide');
+  expect(isOpen('antivirus_bootScan_card')).toBe(false);
+  expect(isOpen('antivirus_shutdownScan_card')).toBe(false);
+  expect(isOpen('antivirus_job_0')).toBe(false);
+  expect(card('antivirus_bootScan_card').get('summary').text()).toContain('Attiva · Totale');
+  expect(card('antivirus_shutdownScan_card').get('summary').text()).toContain('Disattivata');
+  expect(card('antivirus_job_0').get('summary').text()).toContain('Rapida · Lunedì · 02:30');
+  expect(card('antivirus_job_0').get('.collapsible_card_status--off').text()).toBe('Disattivata');
+
+  await wrapper
+    .findAll('button')
+    .find((button) => button.text() === 'Aggiungi scansione pianificata')
+    ?.trigger('click');
+  expect(isOpen('antivirus_job_1')).toBe(true);
+  expect(card('antivirus_job_1').get('.collapsible_card_status--on').text()).toBe('Attiva');
+
+  await wrapper.get('[data-tab="scans"]').trigger('click');
+  for (const kind of ['quick', 'full', 'file', 'custom']) {
+    expect(isOpen(`antivirus_options_${kind}`)).toBe(false);
+  }
+  expect(isOpen('antivirus_scanned_archive')).toBe(false);
+  wrapper.unmount();
+});
+
+it('opens and marks a scheduled scan that falls while the NAS is off', async () => {
+  vi.mocked(askNasShell).mockResolvedValue({
+    enabled: true,
+    rules: [
+      { day: 'everyday', time: '23:00', action: 'shutdown' },
+      { day: 'everyday', time: '07:00', action: 'start' },
+    ],
+  });
+  const settings = antivirusStatus(true).settings;
+  settings.schedulerEnabled = true;
+  settings.schedules = [
+    { id: 'one', enabled: true, kind: 'quick', day: '*', time: '03:00', paths: [] },
+  ];
+  const wrapper = mount(AntivirusSettingsModal, {
+    props: { modelValue: true, settings, busy: false },
+  });
+  await flushPromises();
+  const job = wrapper.get('[data-testid="antivirus_job_0"]');
+
+  expect((job.element as HTMLDetailsElement).open).toBe(true);
+  expect(job.get('.collapsible_card_status--warning').text()).toBe('NAS spento');
+  expect(job.get('[role="alert"]').classes()).not.toContain('alert_warning');
+  await job.get('input[type="time"]').setValue('22:45');
+  expect(job.get('.collapsible_card_status--on').text()).toBe('Attiva');
+  expect(job.get('[role="alert"]').classes()).toContain('alert_warning');
   wrapper.unmount();
 });
 

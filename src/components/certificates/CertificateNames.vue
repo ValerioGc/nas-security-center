@@ -65,7 +65,7 @@ function remove(name: string) {
 
     <ul v-if="draft.length" class="name_list">
       <li v-for="name in draft" :key="name">
-        <span>{{ name }}</span>
+        <span class="nas_selectable">{{ name }}</span>
         <button
           type="button"
           class="name_remove"

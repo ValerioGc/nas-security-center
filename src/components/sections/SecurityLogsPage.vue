@@ -85,7 +85,7 @@ onMounted(load);
           <tbody>
             <tr v-for="entry in newestFirst" :key="entry.id">
               <td>{{ formatMoment(entry.at) }}</td>
-              <td class="address">{{ entry.from || '-' }}</td>
+              <td class="address nas_selectable">{{ entry.from || '-' }}</td>
               <td>{{ field(entry.field) }}</td>
             </tr>
           </tbody>
