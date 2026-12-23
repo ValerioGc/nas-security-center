@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 import App from '@/App.vue';
 import { askNasShell } from '@/services/nasShell';
-import { setLocale } from '@/i18n';
+import { messages, setLocale } from '@/i18n';
 
 vi.mock('@/services/nasShell', () => ({
   askNasShell: vi.fn(),
@@ -56,4 +56,16 @@ it('opens on the section the launcher asks for, and on the access for one it doe
   expect(unknown.get('h1').text()).toBe('Accesso');
   unknown.unmount();
   window.history.replaceState(null, '', '/');
+});
+
+it('opens the certificates, the antivirus and the encryption from the sidebar', async () => {
+  const wrapper = mount(App);
+  await flushPromises();
+
+  for (const section of ['certificates', 'antivirus', 'encryption'] as const) {
+    await wrapper.get(`[data-testid="section_${section}"]`).trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe(messages.it.sections[section]);
+  }
+  wrapper.unmount();
 });
