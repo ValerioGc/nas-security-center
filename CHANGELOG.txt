@@ -2,6 +2,16 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.4]
+
+### Added
+
+- Add encryption feature with installation, activation, and recovery key management.
+
+### Changed
+
+- Add unit test for sidebar navigation to certificates, antivirus, and encryption sections.
+
 ## [0.9.3]
 
 ### Added
