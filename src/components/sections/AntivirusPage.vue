@@ -118,7 +118,7 @@ async function confirmed() {
 }
 
 </script>
-s
+
 <template>
   <section :aria-label="t.sections.antivirus">
     <header class="page_header antivirus_header">
@@ -316,8 +316,7 @@ s
                   :disabled="busy"
                   @click="confirm('restore', entry)"
                 >
-                  {{ t.antivirus.restore }}</button
-                ><button
+                  {{ t.antivirus.restore }}</button><button
                   type="button"
                   class="action_button danger"
                   :disabled="busy"

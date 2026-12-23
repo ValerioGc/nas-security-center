@@ -7,10 +7,25 @@ import access from '@/assets/icons/access.svg?url';
 import antivirus from '@/assets/icons/antivirus.svg?url';
 import certificates from '@/assets/icons/certificates.svg?url';
 import devices from '@/assets/icons/devices.svg?url';
+import encryption from '@/assets/icons/encryption.svg?url';
 import logs from '@/assets/icons/logs.svg?url';
 
-const SECTIONS: Section[] = ['access', 'devices', 'antivirus', 'certificates', 'logs'];
-const ICONS: Record<Section, string> = { access, devices, antivirus, certificates, logs };
+const SECTIONS: Section[] = [
+  'access',
+  'devices',
+  'antivirus',
+  'encryption',
+  'certificates',
+  'logs',
+];
+const ICONS: Record<Section, string> = {
+  access,
+  devices,
+  antivirus,
+  encryption,
+  certificates,
+  logs,
+};
 
 const section = defineModel<Section>({ required: true });
 

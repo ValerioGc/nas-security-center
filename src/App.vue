@@ -8,11 +8,19 @@ import AntivirusPage from '@/components/sections/AntivirusPage.vue';
 import AccessPage from '@/components/sections/AccessPage.vue';
 import CertificatesPage from '@/components/sections/CertificatesPage.vue';
 import DevicesPage from '@/components/sections/DevicesPage.vue';
+import EncryptionPage from '@/components/sections/EncryptionPage.vue';
 import SecurityLogsPage from '@/components/sections/SecurityLogsPage.vue';
 
 useNasLauncherContext();
 
-const SECTIONS: readonly Section[] = ['access', 'devices', 'certificates', 'logs', 'antivirus'];
+const SECTIONS: readonly Section[] = [
+  'access',
+  'devices',
+  'certificates',
+  'logs',
+  'antivirus',
+  'encryption',
+];
 
 /** Initial section from the `?section=` query of notification links, defaulting to access. */
 function requested(): Section {
@@ -33,6 +41,7 @@ const section = ref<Section>(requested());
       <DevicesPage v-else-if="section === 'devices'" />
       <CertificatesPage v-else-if="section === 'certificates'" />
       <AntivirusPage v-else-if="section === 'antivirus'" />
+      <EncryptionPage v-else-if="section === 'encryption'" />
       <SecurityLogsPage v-else />
     </main>
   </div>

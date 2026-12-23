@@ -28,6 +28,19 @@ requests `clamav` and `clamav-freshclam` through the same package helper as Emai
 persists settings, schedules jobs using the NAS timezone, reports operation status and records
 notifications even when the app is closed. Machine operations require `NAS_APPS_MODE=real`.
 
+The encryption section talks to the encryption engine `nas-cipher` through the same envelope.
+Only the registered `nas-security-center` frame can request `cipher-status`, `cipher-install`,
+`cipher-enable` (`{ enabled }`), `cipher-remove`, `cipher-activate` (`{ password }`),
+`cipher-check-recovery` and `cipher-recovery-key-file` (`{ words }`), `cipher-key-file` and
+`cipher-change-password` (`{ current, new }`). The launcher installs, turns on, turns off and
+removes the engine through its own root unit, and passes the rest on to the engine, which checks
+the passwords (14 characters at least) and the 24 words. The words come back from
+`cipher-activate` once and are never stored by the launcher or by this application. The key files
+are plain text in the OpenPGP armor, saved as `nas-default-key.asc` and `nas-recovery-key.asc`.
+Errors of the engine arrive as codes (`weak_password`, `wrong_password`, `invalid_phrase`,
+`phrase_mismatch` and the others), which the section translates. The removal keeps the keys on
+the NAS.
+
 The scheduler settings also read the existing `power-schedule`/`power-schedule-result` bridge,
 shared by all apps. Enabled jobs during scheduled off intervals cannot be saved; a shutdown
 or restart within 30 minutes is shown as a warning. Unreadable rules are reported explicitly.

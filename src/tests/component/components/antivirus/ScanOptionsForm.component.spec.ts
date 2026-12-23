@@ -1,9 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { expect, it } from 'vitest';
+import { reactive } from 'vue';
 import ScanOptionsForm from '@/components/antivirus/ScanOptionsForm.vue';
 import { scanOptions } from '@/tests/fixtures/antivirus';
 it('edits default paths and literal exclusions per scan type', async () => {
-  const options = scanOptions();
+  const options = reactive(scanOptions());
   const wrapper = mount(ScanOptionsForm, { props: { kind: 'quick', modelValue: options } });
   await wrapper.findAll('textarea')[0]?.setValue('/tmp/a\n\n /home ');
   await wrapper.findAll('textarea')[1]?.setValue('/tmp/skip\n');

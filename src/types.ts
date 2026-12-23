@@ -1,4 +1,4 @@
-export type Section = 'access' | 'devices' | 'certificates' | 'logs' | 'antivirus';
+export type Section = 'access' | 'devices' | 'certificates' | 'logs' | 'antivirus' | 'encryption';
 
 export interface HttpsSettings {
   port: number;
@@ -179,4 +179,33 @@ export interface AntivirusStatus {
   installed: boolean;
   operation: { phase: string; progress: number | null; error: string | null };
   report: AntivirusReport;
+}
+
+/** The encryption engine as the launcher reports it. */
+export interface CipherStatus {
+  /** Whether this installation may install and turn on the engine */
+  available: boolean;
+  installed: boolean;
+  version: string | null;
+  enabled: boolean;
+  running: boolean;
+  /** The default key and the recovery key exist */
+  active: boolean;
+  /** Fingerprint of the recovery key */
+  recovery: string | null;
+  operation: { phase: string; error: string | null };
+}
+
+/** What the activation returns, the words of the recovery key shown this once only. */
+/** The key of a backup rule in the engine, with the application that made it. */
+export interface CipherRuleKey {
+  key: string;
+  /** Id of the installed application, null once that application is gone */
+  app: string | null;
+  name: string | null;
+}
+
+export interface CipherActivation {
+  words: string[];
+  recovery: string;
 }

@@ -20,6 +20,8 @@ async function openInShell(page: Page, firstDevice = false) {
           { at: Date.UTC(2026, 9, 10, 9, 31),
           detection: { id: 'q-eicar-zip', path: '/srv/storage/Download/eicar.zip', threat: 'Eicar-Test-Signature' } }] },
     },
+    cipher: { available: true, installed: false, version: null, enabled: false, running: false,
+      active: false, recovery: null, operation: { phase: '', error: null } },
     settings: { notifyFailures: false },
     discovery: { enabled: false },
     policy: { enabled: true, attempts: 5, lockMinutes: 1 },
@@ -121,6 +123,24 @@ async function openInShell(page: Page, firstDevice = false) {
       return null;
     },
     'antivirus-forget': () => null,
+    'cipher-status': () => state.cipher,
+    'cipher-install': () => {
+      state.cipher.operation = { phase: 'installing', error: null };
+      setTimeout(() => {
+        Object.assign(state.cipher, { installed: true, version: '0.1.0', enabled: true, running: true });
+        state.cipher.operation = { phase: '', error: null };
+      }, 1500);
+      return { task: 'cipher-install' };
+    },
+    'cipher-activate': ({ password }) => {
+      if (password.length < 14) throw new Error('weak_password');
+      Object.assign(state.cipher, { active: true, recovery: 'AB12CD34' });
+      return { words: Array.from({ length: 24 }, (_, index) => 'parola' + (index + 1)), recovery: 'AB12CD34' };
+    },
+    'cipher-check-recovery': ({ words }) => {
+      if (words.split(' ').length !== 24) throw new Error('invalid_phrase');
+      return null;
+    },
     'access-settings': () => state.settings,
     'save-access-settings': (payload) => (state.settings = payload),
     'discovery-settings': () => state.discovery,
@@ -499,6 +519,33 @@ test('antivirus installs on request, scans files and saves periodic jobs in tabb
     shutdownScan: { enabled: true, kind: 'quick' },
     schedules: [{ kind: 'quick', time: '03:00' }],
   });
+});
+
+test('the encryption engine is installed, activated and its words are checked', async ({
+  page,
+}) => {
+  const app = await openInShell(page);
+  await app.getByTestId('section_encryption').click();
+  await expect(app.getByTestId('encryption_not_installed')).toContainText('non installato');
+  await app.getByTestId('encryption_install').click();
+  await expect(app.getByTestId('antivirus_progress')).toContainText('installazione');
+  await expect(app.getByTestId('encryption_activation')).toBeVisible();
+
+  await app.getByTestId('encryption_activation_password').fill('una password lunga');
+  await app.getByTestId('encryption_activation_confirm').fill('una password lunga');
+  await app.getByTestId('encryption_activate').click();
+  await expect(app.getByTestId('encryption_words').locator('li')).toHaveCount(24);
+  await app.getByTestId('encryption_to_verify').click();
+  await app.getByTestId('encryption_verify_words').fill('parola1 parola2');
+  await app.getByTestId('encryption_check_words').click();
+  await expect(app.getByTestId('encryption_verify_error')).toContainText('non formano');
+  const words = Array.from({ length: 24 }, (_, index) => `parola${index + 1}`).join(' ');
+  await app.getByTestId('encryption_verify_words').fill(words);
+  await app.getByTestId('encryption_check_words').click();
+  await expect(app.getByTestId('encryption_verified')).toBeVisible();
+  await app.getByTestId('encryption_words_done').click();
+  await expect(app.getByTestId('encryption_keys')).toBeVisible();
+  expect(await asked(page)).toContainEqual(['cipher-activate', { password: 'una password lunga' }]);
 });
 
 test('restores or deletes a file in quarantine, and turns the antivirus off from its settings', async ({

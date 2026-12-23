@@ -6,11 +6,13 @@ import { useI18n } from '@/i18n';
 interface Props {
   note: string;
   action: string;
+  /** Label of the field, the password of the account when not given */
+  label?: string;
   busy?: boolean;
   error?: string;
 }
 
-const props = withDefaults(defineProps<Props>(), { busy: false, error: '' });
+const props = withDefaults(defineProps<Props>(), { label: '', busy: false, error: '' });
 
 const emit = defineEmits<{
   confirm: [password: string];
@@ -36,7 +38,7 @@ onMounted(() => field.value?.focus());
   <form class="password_confirm" data-testid="password_confirm" @submit.prevent="submit">
     <p class="muted">{{ note }}</p>
     <label class="field">
-      {{ t.accountPassword }}
+      {{ label || t.accountPassword }}
       <input
         ref="field"
         v-model="password"
