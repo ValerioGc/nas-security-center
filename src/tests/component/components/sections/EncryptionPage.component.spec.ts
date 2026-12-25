@@ -91,7 +91,7 @@ it('offers the installation, and explains when this installation cannot make it'
 it('follows the installation and shows why it failed', async () => {
   state = cipherStatus({ installed: false, operation: { phase: 'installing', error: null } });
   await page();
-  expect(byTestId('antivirus_progress')?.textContent).toContain('Scaricamento e installazione');
+  expect(byTestId('antivirus_progress')?.textContent).toContain('Download e installazione');
 
   state = cipherStatus({
     installed: false,

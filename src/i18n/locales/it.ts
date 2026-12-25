@@ -467,7 +467,7 @@ export const it = {
     remove: 'Rimuovi il motore',
     removeConfirm: 'Conferma rimozione',
     phases: {
-      installing: 'Scaricamento e installazione in corso',
+      installing: 'Download e installazione in corso',
       updating: 'Aggiornamento in corso',
       enabling: 'Accensione in corso',
       disabling: 'Spegnimento in corso',
