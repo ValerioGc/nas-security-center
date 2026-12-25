@@ -1,4 +1,3 @@
-/** Downloads `content` as a file named `name`. */
 export function saveFile(content: BlobPart, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');

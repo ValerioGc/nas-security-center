@@ -32,7 +32,6 @@ export interface Device {
 
 export type DeviceInput = Pick<Device, 'name' | 'icon'>;
 
-/** Whether the NAS requires a device certificate from every browser. */
 export interface MtlsState {
   enabled: boolean;
   available: boolean;
@@ -92,7 +91,6 @@ export interface RefusedSignIn {
   field: string;
 }
 
-/** Certificate details from the gateway. Times are in seconds. */
 export interface CertificateDetails {
   subject: string;
   issuer: string;
@@ -183,7 +181,6 @@ export interface AntivirusStatus {
   definitions_at?: number | null;
 }
 
-/** The encryption engine as the launcher reports it. */
 export interface CipherStatus {
   /** Whether this installation may install and turn on the engine */
   available: boolean;

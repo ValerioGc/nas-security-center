@@ -21,9 +21,8 @@ function reason(error: unknown) {
 }
 
 /**
- * State of the access section. Settings and lockout policy are saved together on change, keeping
- * edits made during an ongoing save. Discovery is saved separately because it toggles a firewall
- * port.
+ * State of the access section. Settings and lockout policy are saved together, discovery on its own
+ * because it toggles a firewall port.
  */
 export function useAccess() {
   const settings = ref<AccessSettings | null>(null);

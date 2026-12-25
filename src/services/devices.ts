@@ -3,7 +3,7 @@ import type { Device, DeviceInput, IssuedDevice, MtlsState } from '@/types';
 
 /**
  * Device requests, relayed by the shell to the gateway. Issuing a certificate and toggling mTLS
- * require the account password, which the shell verifies with the gateway without storing it.
+ * require the account password.
  */
 
 const SLOW_MS = 30000;

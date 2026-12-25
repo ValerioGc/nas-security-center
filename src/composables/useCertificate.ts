@@ -18,8 +18,8 @@ export function covers(names: string[], host: string) {
 }
 
 /**
- * State of the certificates section and whether the certificate covers the current host. Changes
- * go through `apply`, which stores the returned state.
+ * Whether the certificate covers the current host too. Changes go through `apply`, which stores the
+ * returned state.
  */
 export function useCertificate() {
   const { t } = useI18n();

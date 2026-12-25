@@ -33,10 +33,7 @@ export function encryptionFailure(cause: unknown, t: Translations) {
   return failureMessage(cause, t);
 }
 
-/**
- * State of the encryption section. The launcher installs, turns on and removes the engine, and
- * passes the rest on to it.
- */
+/** The launcher installs, turns on and removes the engine, and passes the rest on to it. */
 export function useEncryption() {
   const { t } = useI18n();
   const status = ref<CipherStatus | null>(null);

@@ -1,7 +1,6 @@
 import { toRaw } from 'vue';
 import { createNasShell, NasShellError } from '@valeriogc/nas-base-app';
 
-/** Request types handled by the launcher shell. */
 export type ShellRequest =
   | 'power-schedule'
   | 'antivirus-status'
@@ -55,10 +54,7 @@ const TIMEOUT_MS = 10000;
 /** Single bridge to the launcher, including its context. */
 export const shell = createNasShell({ timeoutMs: TIMEOUT_MS });
 
-/**
- * Sends a request to the launcher shell. Rejects with the reported error, or when no reply arrives
- * within `timeoutMs`.
- */
+/** Rejects with the reported error, or when no reply arrives within `timeoutMs`. */
 export async function askNasShell<T>(
   type: ShellRequest,
   payload?: unknown,

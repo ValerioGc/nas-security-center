@@ -41,7 +41,6 @@ export function stopsSoon(
   );
 }
 
-/** NAS power schedule, loaded on demand through the launcher. */
 export function usePowerSchedule() {
   const schedule = ref<PowerSchedule | null>(null);
   const loaded = ref(false);

@@ -52,8 +52,7 @@ async fn static_file(State(state): State<AppState>, uri: Uri, headers: HeaderMap
     nas_app_core::serve_static(&state.ui_dir, uri.path(), &headers).await
 }
 
-/// Resolves on Ctrl+C or SIGTERM. The handler is registered on call, before the first poll, so no
-/// signal is lost in between.
+/// Registered on call, before the first poll, so no signal is lost in between.
 fn shutdown() -> impl std::future::Future<Output = ()> {
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
         .expect("SIGTERM handler");

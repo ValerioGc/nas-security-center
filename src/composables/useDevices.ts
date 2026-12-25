@@ -4,10 +4,7 @@ import { listDevices, readMtls, saveMtls } from '@/services/devices';
 import type { Device, MtlsState } from '@/types';
 import { failureMessage } from '@/utils/failureMessage';
 
-/**
- * State of the devices section with mTLS status and device list. Modals report changes through
- * `keep` and `drop`, so the list is updated without a reload.
- */
+/** Modals report changes through `keep` and `drop`, so the list is updated without a reload. */
 export function useDevices() {
   const { t } = useI18n();
   const devices = ref<Device[]>([]);
@@ -43,7 +40,6 @@ export function useDevices() {
     devices.value = devices.value.filter((device) => device.id !== id);
   }
 
-  /** Toggles mTLS with the account password. Throws when the change is refused. */
   async function switchMtls(enabled: boolean, password: string) {
     mtls.value = await saveMtls(enabled, password);
   }
