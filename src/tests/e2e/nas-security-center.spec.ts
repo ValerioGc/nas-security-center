@@ -24,6 +24,8 @@ async function openInShell(page: Page, firstDevice = false) {
       active: false, recovery: null, operation: { phase: '', error: null } },
     settings: { notifyFailures: false },
     discovery: { enabled: false },
+    ssh: { available: true, enabled: false, keysOnly: false, busy: false, installed: false,
+      admin: 'valerio', keys: 0, problem: null },
     policy: { enabled: true, attempts: 5, lockMinutes: 1 },
     rules: [],
     refused: [
@@ -96,6 +98,13 @@ async function openInShell(page: Page, firstDevice = false) {
   let next = 1;
   window.asked = [];
   const answers = {
+    'ssh-status': () => state.ssh,
+    'enable-ssh': ({ keysOnly, password }) => {
+      checked(password);
+      Object.assign(state.ssh, { enabled: true, installed: true, keysOnly, keys: 1 });
+      return state.ssh;
+    },
+    'disable-ssh': () => Object.assign(state.ssh, { enabled: false }),
     'power-schedule': () => ({ enabled: false, rules: [] }),
     'antivirus-status': () => state.antivirus,
     'antivirus-enable': ({ enabled }) => {
@@ -256,6 +265,30 @@ test('the access settings are read and saved through the launcher', async ({ pag
   await expect
     .poll(() => asked(page))
     .toContainEqual(['save-discovery-settings', { enabled: true }]);
+});
+
+test('SSH is turned on with the password, limited to the keys and turned off', async ({ page }) => {
+  const app = await openInShell(page);
+  await app.getByTestId('section_ssh').click();
+  await expect(app.getByTestId('ssh_state')).toHaveText('Disattivato');
+
+  await app.getByTestId('ssh_enabled_switch').click();
+  await app.getByTestId('password_confirm_input').fill('sbagliata');
+  await app.getByTestId('password_confirm_submit').click();
+  await expect(app.getByTestId('password_confirm_error')).toHaveText('Password errata');
+  await app.getByTestId('password_confirm_input').fill('segreta');
+  await app.getByTestId('password_confirm_submit').click();
+  await expect(app.getByTestId('ssh_state')).toHaveText('Attivo');
+  await expect(app.getByTestId('ssh_command')).toHaveText(/^ssh valerio@/);
+
+  await app.getByTestId('ssh_keys_only_switch').click();
+  await app.getByTestId('password_confirm_input').fill('segreta');
+  await app.getByTestId('password_confirm_submit').click();
+  await expect(app.getByTestId('ssh_warning')).toContainText('chiavi autorizzate');
+
+  await app.getByTestId('ssh_enabled_switch').click();
+  await expect(app.getByTestId('ssh_state')).toHaveText('Disattivato');
+  await expect(app.getByTestId('ssh_command')).toHaveCount(0);
 });
 
 test('an allowed address is added, refused when malformed, and removed', async ({ page }) => {

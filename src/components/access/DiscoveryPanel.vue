@@ -4,6 +4,8 @@ import { computed } from 'vue';
 import { useI18n } from '@/i18n';
 import type { DiscoveryStatus } from '@/types';
 import { NasSwitch } from '@valeriogc/nas-base-app';
+import DetailGrid, { type Detail } from '@/components/common/DetailGrid.vue';
+import StatusBadge from '@/components/common/StatusBadge.vue';
 
 interface Props {
   status: DiscoveryStatus | null;
@@ -49,6 +51,27 @@ const firewall = computed(() => {
   return enabled.value ? t.value.discoveryOpen : t.value.discoveryClosed;
 });
 
+const details = computed<Detail[]>(() => [
+  {
+    label: t.value.discoveryPort,
+    value: t.value.discoveryPortValue.replace('{port}', port.value),
+    testid: 'access_discovery_port',
+  },
+  { label: t.value.discoveryScope, value: t.value.discoveryScopeValue },
+  {
+    label: t.value.discoveryResponder,
+    value: responder.value,
+    problem: silent.value,
+    testid: 'access_discovery_responder',
+  },
+  {
+    label: t.value.discoveryFirewall,
+    value: firewall.value,
+    problem: notApplied.value,
+    testid: 'access_discovery_firewall',
+  },
+]);
+
 </script>
 
 <template>
@@ -59,41 +82,16 @@ const firewall = computed(() => {
       :disabled="busy"
       testid="access_discovery_enabled"
     />
-    <span
-      class="discovery_state"
-      :class="`discovery_state_${state}`"
-      data-testid="access_discovery_state"
-    >
-      {{ t.discoveryStates[state] }}
-    </span>
+    <StatusBadge :state="state" :label="t.discoveryStates[state]" testid="access_discovery_state" />
   </div>
   <p class="muted">{{ t.discoveryNote }}</p>
 
-  <dl
+  <DetailGrid
     v-if="status"
-    class="discovery_details"
-    :aria-label="t.discoveryDetails"
-    data-testid="access_discovery_details"
-  >
-    <div class="discovery_detail">
-      <dt>{{ t.discoveryPort }}</dt>
-      <dd data-testid="access_discovery_port">
-        <code>{{ t.discoveryPortValue.replace('{port}', port) }}</code>
-      </dd>
-    </div>
-    <div class="discovery_detail">
-      <dt>{{ t.discoveryScope }}</dt>
-      <dd>{{ t.discoveryScopeValue }}</dd>
-    </div>
-    <div class="discovery_detail" :class="{ discovery_detail_problem: silent }">
-      <dt>{{ t.discoveryResponder }}</dt>
-      <dd data-testid="access_discovery_responder">{{ responder }}</dd>
-    </div>
-    <div class="discovery_detail" :class="{ discovery_detail_problem: notApplied }">
-      <dt>{{ t.discoveryFirewall }}</dt>
-      <dd data-testid="access_discovery_firewall">{{ firewall }}</dd>
-    </div>
-  </dl>
+    :label="t.discoveryDetails"
+    :details="details"
+    testid="access_discovery_details"
+  />
 
   <p v-if="silent" class="alert alert_warning" role="note" data-testid="access_discovery_silent">
     {{ t.discoverySilentNote.replace('{port}', port) }}
@@ -116,69 +114,6 @@ const firewall = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.discovery_state {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--status-off-bg);
-  color: var(--status-off-color);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.discovery_state_active {
-  background: var(--status-bg);
-  color: var(--status-color);
-}
-
-.discovery_state_problem {
-  background: color-mix(in srgb, var(--tone-warning) 15%, var(--nas-surface));
-  color: var(--tone-warning);
-}
-
-.discovery_details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.discovery_detail {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--nas-border);
-  border-radius: 9px;
-  background: var(--nas-sunken);
-
-  dt {
-    color: var(--nas-muted);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 0;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  code {
-    font-size: 14px;
-  }
-}
-
-.discovery_detail_problem {
-  border-color: color-mix(in srgb, var(--tone-warning) 55%, var(--nas-border));
-
-  dd {
-    color: var(--tone-warning);
-  }
 }
 
 </style>

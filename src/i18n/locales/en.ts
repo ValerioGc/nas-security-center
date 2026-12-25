@@ -4,6 +4,7 @@ export const en: typeof it = {
   sectionsLabel: 'Sections',
   sections: {
     access: 'Access',
+    ssh: 'SSH access',
     devices: 'Devices',
     certificates: 'Certificates',
     antivirus: 'Antivirus',
@@ -54,6 +55,70 @@ export const en: typeof it = {
     'The gateway is not listening on port {port}, so NAS Finder cannot find the NAS.',
   discoveryNotAppliedNote:
     'Firewall change not applied. To retry, the option has to be turned off and on again.',
+  ssh: {
+    intro: 'Connection from the terminal of another computer to work on the system of the NAS.',
+    enable: 'SSH access',
+    note: 'The access is reserved for the user who installed the NAS and stays on until it is turned off, also after a restart.',
+    states: {
+      active: 'Active',
+      off: 'Off',
+      problem: 'Needs attention',
+      busy: 'Being applied',
+    },
+    details: 'SSH access status',
+    user: 'User',
+    userUnknown: 'Not recognised',
+    scope: 'Reachable from',
+    scopeValue: 'Local network only',
+    port: 'Port',
+    portValue: 'TCP 22',
+    command: 'Connection command',
+    commandNote: 'The password requested is the one of the Debian user, not of the NAS account.',
+    warning:
+      'With SSH on, the password of the user gives full control of the system. Turning the access off at the end of the work is recommended.',
+    warningKeys:
+      'With SSH on, the authorised keys give full control of the system. Turning the access off at the end of the work is recommended.',
+    keysOnly: 'SSH keys only',
+    keysOnlyNote:
+      'Turns the access with a password off and accepts only computers with an authorised key.',
+    keysCount: 'Authorised keys: {count}',
+    keysSetup:
+      'The key is added from the computer to connect, with SSH on and access with a password. If the computer has no key yet, the first command creates it.',
+    keysSetupClosed: 'The option can be changed while the SSH access is on.',
+    enableTitle: 'Turn on SSH access',
+    enableNote:
+      'The user {user} will be able to connect from the local network. The account password is required.',
+    installNote:
+      'The first activation installs the SSH server of Debian and can take a few minutes.',
+    keysTitle: 'Accept SSH keys only',
+    keysNote:
+      'Access with a password will no longer be accepted. The account password is required.',
+    passwordTitle: 'Turn access with a password back on',
+    passwordNote:
+      'Access will be possible with the password of the user again. The account password is required.',
+    applying: 'Being applied. The operation can take a few minutes.',
+    unavailable: 'SSH cannot be managed on this installation.',
+    adminUnknown:
+      'The user who installed the NAS was not recognised. The SSH access cannot be turned on.',
+    problems: {
+      notClosed:
+        'SSH is off, but port 22 still accepts connections from the local network. To try again, turn the option on and off, or restart the NAS.',
+      notOpened: 'SSH is on, but port 22 is closed. To try again, turn the option off and on.',
+      serverStopped:
+        'SSH is on, but the service is not running. To restart it, turn the option off and on.',
+    },
+    errors: {
+      admin: 'User who installed the NAS not recognised.',
+      keys: 'No valid key for the user. The key has to be added before turning the option on.',
+      install:
+        'SSH server not installed. An internet connection is needed, with no other update in progress.',
+      config: 'Configuration refused by the SSH server. The previous configuration was restored.',
+      override:
+        'Another configuration in /etc/ssh prevents the change. The previous configuration was restored.',
+      server: 'The SSH service did not start.',
+      filter: 'Firewall change not applied.',
+    },
+  },
   allowedAddresses: 'Allowed addresses',
   allowedAddressesOn:
     'NAS access allowed only to the listed addresses and networks. Open connections stay active.',

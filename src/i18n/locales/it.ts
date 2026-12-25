@@ -2,6 +2,7 @@ export const it = {
   sectionsLabel: 'Sezioni',
   sections: {
     access: 'Accesso',
+    ssh: 'Accesso SSH',
     devices: 'Dispositivi',
     certificates: 'Certificati',
     antivirus: 'Antivirus',
@@ -52,6 +53,73 @@ export const it = {
     'Il gateway non è in ascolto sulla porta {port}, quindi NAS Finder non trova il NAS.',
   discoveryNotAppliedNote:
     'Modifica del firewall non applicata. Per riprovare è necessario disattivare e riattivare l’opzione.',
+  ssh: {
+    intro: 'Collegamento dal terminale di un altro computer per le operazioni sul sistema del NAS.',
+    enable: 'Accesso SSH',
+    note: 'L’accesso è riservato all’utente che ha installato il NAS e resta attivo fino alla disattivazione, anche dopo un riavvio.',
+    states: {
+      active: 'Attivo',
+      off: 'Disattivato',
+      problem: 'Da verificare',
+      busy: 'Applicazione in corso',
+    },
+    details: 'Stato dell’accesso SSH',
+    user: 'Utente',
+    userUnknown: 'Non riconosciuto',
+    scope: 'Raggiungibile da',
+    scopeValue: 'Solo rete locale',
+    port: 'Porta',
+    portValue: 'TCP 22',
+    command: 'Comando per il collegamento',
+    commandNote:
+      'La password richiesta è quella dell’utente su Debian, non quella dell’account del NAS.',
+    warning:
+      'Con SSH attivo la password dell’utente consente la gestione completa del sistema. La disattivazione è consigliata al termine delle operazioni.',
+    warningKeys:
+      'Con SSH attivo le chiavi autorizzate consentono la gestione completa del sistema. La disattivazione è consigliata al termine delle operazioni.',
+    keysOnly: 'Solo chiavi SSH',
+    keysOnlyNote:
+      'Disattiva l’accesso con password e accetta solo i computer con una chiave autorizzata.',
+    keysCount: 'Chiavi autorizzate: {count}',
+    keysSetup:
+      'La chiave si aggiunge dal computer da collegare, con SSH attivo e accesso con password. Se il computer non ha ancora una chiave, il primo comando la crea.',
+    keysSetupClosed: 'L’opzione è modificabile con l’accesso SSH attivo.',
+    enableTitle: 'Attiva accesso SSH',
+    enableNote:
+      'L’utente {user} potrà collegarsi dalla rete locale. È richiesta la password dell’account.',
+    installNote:
+      'La prima attivazione installa il server SSH di Debian e può richiedere qualche minuto.',
+    keysTitle: 'Accetta solo chiavi SSH',
+    keysNote:
+      'L’accesso con password non sarà più accettato. È richiesta la password dell’account.',
+    passwordTitle: 'Riattiva accesso con password',
+    passwordNote:
+      'L’accesso tornerà possibile anche con la password dell’utente. È richiesta la password dell’account.',
+    applying: 'Applicazione in corso. L’operazione può richiedere qualche minuto.',
+    unavailable: 'La gestione di SSH non è disponibile su questa installazione.',
+    adminUnknown:
+      'L’utente che ha installato il NAS non è stato riconosciuto. L’accesso SSH non può essere attivato.',
+    problems: {
+      notClosed:
+        'SSH risulta disattivato, ma la porta 22 accetta ancora connessioni dalla rete locale. Per riprovare è necessario attivare e disattivare l’opzione, oppure riavviare il NAS.',
+      notOpened:
+        'SSH risulta attivo, ma la porta 22 è chiusa. Per riprovare è necessario disattivare e riattivare l’opzione.',
+      serverStopped:
+        'SSH risulta attivo, ma il servizio non è in esecuzione. Per riavviarlo è necessario disattivare e riattivare l’opzione.',
+    },
+    errors: {
+      admin: 'Utente che ha installato il NAS non riconosciuto.',
+      keys: 'Nessuna chiave valida per l’utente. La chiave va aggiunta prima di attivare l’opzione.',
+      install:
+        'Server SSH non installato. È necessaria la connessione a internet e nessun altro aggiornamento in corso.',
+      config:
+        'Configurazione rifiutata dal server SSH. La configurazione precedente è stata ripristinata.',
+      override:
+        'Un’altra configurazione presente in /etc/ssh impedisce la modifica. La configurazione precedente è stata ripristinata.',
+      server: 'Il servizio SSH non si è avviato.',
+      filter: 'Modifica del firewall non applicata.',
+    },
+  },
   allowedAddresses: 'Indirizzi ammessi',
   allowedAddressesOn:
     'Accesso al NAS consentito solo agli indirizzi e alle reti elencati. Le connessioni già aperte restano attive.',

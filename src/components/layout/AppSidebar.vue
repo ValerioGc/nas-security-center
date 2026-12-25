@@ -9,9 +9,11 @@ import certificates from '@/assets/icons/certificates.svg?url';
 import devices from '@/assets/icons/devices.svg?url';
 import encryption from '@/assets/icons/encryption.svg?url';
 import logs from '@/assets/icons/logs.svg?url';
+import ssh from '@/assets/icons/ssh.svg?url';
 
 const SECTIONS: Section[] = [
   'access',
+  'ssh',
   'devices',
   'antivirus',
   'encryption',
@@ -20,6 +22,7 @@ const SECTIONS: Section[] = [
 ];
 const ICONS: Record<Section, string> = {
   access,
+  ssh,
   devices,
   antivirus,
   encryption,

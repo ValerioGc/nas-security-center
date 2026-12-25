@@ -5,11 +5,12 @@ import { setLocale } from '@/i18n';
 
 beforeEach(() => setLocale('it'));
 
-it('lists the six sections, marks the current one and changes it', async () => {
+it('lists the seven sections, marks the current one and changes it', async () => {
   const wrapper = mount(AppSidebar, { props: { modelValue: 'access' } });
 
   expect(wrapper.findAll('nav button').map((button) => button.text())).toEqual([
     'Accesso',
+    'Accesso SSH',
     'Dispositivi',
     'Antivirus',
     'Cifratura',

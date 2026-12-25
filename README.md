@@ -22,6 +22,11 @@ NAS and how.
   responder and the firewall read from the launcher) and allowed addresses
   (single or CIDR ranges). The rules apply to the whole NAS: the launcher applies them, even with
   the app closed, and the blocking of attempts belongs to the gateway.
+- **SSH access**: opens and closes SSH for the user who installed the NAS, only from the local
+  network. It is off after the wizard, stays as chosen after a restart and asks for the password of
+  the account when it is turned on. The page shows the real state, the command to connect and the
+  option to accept only SSH keys, available once the user has one. The first activation installs
+  the SSH server of Debian.
 - **Security logs**: the refused sign-ins the launcher records while the notification is on.
 - **Devices**: access with a certificate only (mTLS) and the allowed devices, each with name, icon
   and certificate. From here a device is added, downloading its certificate and the authority of

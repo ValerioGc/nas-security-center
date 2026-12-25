@@ -9,12 +9,14 @@ import AccessPage from '@/components/sections/AccessPage.vue';
 import CertificatesPage from '@/components/sections/CertificatesPage.vue';
 import DevicesPage from '@/components/sections/DevicesPage.vue';
 import EncryptionPage from '@/components/sections/EncryptionPage.vue';
+import SshPage from '@/components/sections/SshPage.vue';
 import SecurityLogsPage from '@/components/sections/SecurityLogsPage.vue';
 
 useNasLauncherContext();
 
 const SECTIONS: readonly Section[] = [
   'access',
+  'ssh',
   'devices',
   'certificates',
   'logs',
@@ -38,6 +40,7 @@ const section = ref<Section>(requested());
 
     <main class="content" data-testid="app_content">
       <AccessPage v-if="section === 'access'" />
+      <SshPage v-else-if="section === 'ssh'" />
       <DevicesPage v-else-if="section === 'devices'" />
       <CertificatesPage v-else-if="section === 'certificates'" />
       <AntivirusPage v-else-if="section === 'antivirus'" />

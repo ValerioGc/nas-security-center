@@ -1,4 +1,5 @@
-export type Section = 'access' | 'devices' | 'certificates' | 'logs' | 'antivirus' | 'encryption';
+export type Section =
+  'access' | 'ssh' | 'devices' | 'certificates' | 'logs' | 'antivirus' | 'encryption';
 
 export interface HttpsSettings {
   port: number;
@@ -63,6 +64,22 @@ export interface DiscoveryStatus {
   port: number;
   listening: boolean | null;
   applied: boolean | null;
+}
+
+/** What does not match the SSH setting on the machine. */
+export type SshProblem = 'notClosed' | 'notOpened' | 'serverStopped';
+
+export interface SshStatus {
+  available: boolean;
+  enabled: boolean;
+  keysOnly: boolean;
+  /** A change is being applied, the first one installs a package. */
+  busy: boolean;
+  installed: boolean;
+  /** The user who installed the NAS, the only one allowed to connect. */
+  admin: string | null;
+  keys: number;
+  problem: SshProblem | null;
 }
 
 export type AccessRuleKind = 'ip' | 'range';
