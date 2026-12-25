@@ -11,7 +11,7 @@ The catalogue of the launcher marks it `preinstall`: the NAS installs it with th
 configuration.
 
 The workflows are `.github/workflows/ci.yml`, `build.yml`, `audit.yml` and `.github/dependabot.yml`.
-A release requires consistent versions in `package.json`, the npm lock, manifest, Cargo, Sonar and
+A release requires consistent versions in `package.json`, the npm lock, manifest, Cargo and
 changelog. The shared details and the iframe protocol are in [APPS.md](APPS.md).
 
 The Antivirus page also requires a launcher updated with the antivirus API, the unit
