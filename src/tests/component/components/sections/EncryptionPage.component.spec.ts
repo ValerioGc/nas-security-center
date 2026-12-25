@@ -84,7 +84,9 @@ it('offers the installation, and explains when this installation cannot make it'
   wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
   state = cipherStatus({ installed: false, available: false });
   await page();
-  expect(byTestId('encryption_not_installed')?.textContent).toContain('non può essere installato');
+  expect(byTestId('encryption_not_installed')?.textContent).toContain(
+    'non è disponibile in questa installazione',
+  );
   expect((byTestId('encryption_install') as HTMLButtonElement).disabled).toBe(true);
 });
 
@@ -217,7 +219,7 @@ it('removes the engine only after a confirmation', async () => {
   await page();
   await click('encryption_remove');
   expect(askNasShell).not.toHaveBeenCalledWith('cipher-remove', undefined, 130000);
-  expect(document.body.textContent).toContain('Le chiavi restano sul NAS');
+  expect(document.body.textContent).toContain('le chiavi restano sul NAS');
   await click('encryption_remove_confirm');
   expect(askNasShell).toHaveBeenCalledWith('cipher-remove', undefined, 130000);
   expect(byTestId('encryption_remove_confirm')).toBeNull();

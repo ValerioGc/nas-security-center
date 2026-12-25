@@ -43,9 +43,7 @@ it('confirms the password and saves connection settings without renewing the cer
   await wrapper.get('[data-testid="force_https"]').setValue(true);
   await wrapper.get('form').trigger('submit');
   expect(askNasShell).toHaveBeenCalledTimes(1);
-  expect(document.querySelector('dialog')?.textContent).toContain(
-    'Il certificato rimane invariato',
-  );
+  expect(document.querySelector('dialog')?.textContent).toContain('Il certificato resta invariato');
   vi.mocked(askNasShell).mockResolvedValue({ port: 8443, force: true });
   await confirm();
   expect(askNasShell).toHaveBeenLastCalledWith(

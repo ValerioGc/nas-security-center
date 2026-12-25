@@ -166,12 +166,12 @@ it('skips the unchanged files of a custom scan only when asked, and forgets thos
   state.report = { ...state.report, at: 1000, kind: 'quick', scanned: 3, skipped: 40 };
   const wrapper = await page();
   expect(wrapper.text()).toContain('Saltati perché non modificati: 40');
-  expect(wrapper.text()).toContain('Dopo 30 giorni');
+  expect(wrapper.text()).toContain('dopo 30 giorni');
   expect(wrapper.find('[data-testid="antivirus_skip_unchanged"]').exists()).toBe(false);
   await wrapper.get('[data-testid="antivirus_kind_custom"] input').setValue(true);
-  expect(wrapper.text()).not.toContain('Dopo 30 giorni');
+  expect(wrapper.text()).not.toContain('dopo 30 giorni');
   await wrapper.get('[data-testid="antivirus_skip_unchanged"]').setValue(true);
-  expect(wrapper.text()).toContain('Dopo 30 giorni');
+  expect(wrapper.text()).toContain('dopo 30 giorni');
   await wrapper.get('[data-testid="antivirus_scan"]').trigger('click');
   await flushPromises();
   expect(askNasShell).toHaveBeenCalledWith('antivirus-scan', {
@@ -214,7 +214,7 @@ it('saves tabbed settings and handles manual quarantine, restore and permanent d
   await flushPromises();
   expect(askNasShell).toHaveBeenCalledWith('antivirus-quarantine', { id: 'a' });
   await button('Ripristina')?.trigger('click');
-  expect(wrapper.get('dialog').text()).toContain('Può contenere una minaccia');
+  expect(wrapper.get('dialog').text()).toContain('può contenere una minaccia');
   await button('Conferma')?.trigger('click');
   await flushPromises();
   expect(askNasShell).toHaveBeenCalledWith('antivirus-restore', { id: 'b' });

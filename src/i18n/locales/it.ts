@@ -18,13 +18,12 @@ export const it = {
   decrease: 'Diminuisci',
   close: 'Chiudi',
   refresh: 'Aggiorna',
-  launcherUnavailable: 'Il launcher non è al momento disponibile.',
+  launcherUnavailable: 'Il launcher non risponde.',
 
-  accessIntro:
-    'Gestione delle notifiche di accesso, del blocco dei tentativi falliti e degli indirizzi autorizzati al NAS.',
+  accessIntro: 'Notifiche di accesso, blocco dei tentativi falliti e indirizzi autorizzati al NAS.',
   notifyFailures: 'Notifica accessi falliti',
   notifyFailuresNote:
-    'I tentativi di accesso rifiutati vengono registrati nel log di sicurezza e notificati con indirizzo di origine, credenziale non valida e data dell’evento.',
+    'Ogni accesso rifiutato viene registrato nel log di sicurezza e notificato con indirizzo di origine, credenziale errata e data.',
   signInLock: 'Blocco dopo i tentativi falliti',
   signInLockNote:
     'Al raggiungimento del numero massimo di tentativi falliti, l’indirizzo di origine viene bloccato per la durata impostata.',
@@ -34,7 +33,7 @@ export const it = {
     'Il gateway non è disponibile. Le impostazioni del blocco non sono accessibili.',
   discovery: 'Rilevamento in rete (NAS Finder)',
   discoveryNote:
-    'Consente a NAS Finder di trovare il NAS nella rete locale. Il NAS risponde solo ai dispositivi della stessa rete e non comunica account né dati di accesso.',
+    'Consente a NAS Finder di trovare il NAS nella rete locale, senza comunicare account o dati di accesso.',
   discoveryStates: { active: 'Attivo', off: 'Disattivato', problem: 'Da verificare' },
   discoveryDetails: 'Stato del rilevamento',
   discoveryPort: 'Porta',
@@ -52,12 +51,12 @@ export const it = {
   discoverySilentNote:
     'Il gateway non è in ascolto sulla porta {port}, quindi NAS Finder non trova il NAS.',
   discoveryNotAppliedNote:
-    'L’ultima modifica del firewall non è stata applicata. Disattiva e riattiva l’opzione per riprovare.',
+    'Modifica del firewall non applicata. Per riprovare è necessario disattivare e riattivare l’opzione.',
   allowedAddresses: 'Indirizzi ammessi',
   allowedAddressesOn:
-    'L’accesso al NAS è consentito esclusivamente agli indirizzi e alle reti elencati. Le connessioni già stabilite rimangono attive.',
+    'Accesso al NAS consentito solo agli indirizzi e alle reti elencati. Le connessioni già aperte restano attive.',
   allowedAddressesOff:
-    'In assenza di regole, l’accesso al NAS non è limitato dall’indirizzo di origine. L’aggiunta della prima regola attiva il filtro.',
+    'Senza regole il NAS è raggiungibile da qualsiasi indirizzo. La prima regola attiva il filtro.',
   noAllowedAddresses: 'Nessuna regola di accesso configurata.',
   addAddress: 'Aggiungi indirizzo',
   accessRuleKind: 'Tipo',
@@ -68,11 +67,11 @@ export const it = {
   accessRuleLabelHint: 'Portatile in studio',
   addedOn: 'Aggiunto il',
 
-  devicesIntro: 'I dispositivi ammessi con un certificato del NAS e il loro stato.',
+  devicesIntro: 'Dispositivi con un certificato di accesso al NAS e relativo stato.',
   addDevice: 'Aggiungi dispositivo',
   newDevice: 'Nuovo dispositivo',
   newDeviceNote:
-    'Il certificato viene creato solo per questo dispositivo. È richiesta la password dell’account.',
+    'Il certificato è valido solo per questo dispositivo. È richiesta la password dell’account.',
   deviceReady: 'Dispositivo aggiunto',
   deviceDetails: 'Dettagli del dispositivo',
   deviceName: 'Nome',
@@ -106,12 +105,12 @@ export const it = {
   activatedOn: 'Attivato il',
   renewCertificate: 'Rinnova certificato',
   renewNote:
-    'Il certificato attuale non è più valido. Il nuovo certificato si attiva al primo accesso.',
+    'Il certificato attuale non sarà più valido. Quello nuovo va installato sul dispositivo e si attiva al primo accesso.',
   renewedNote:
-    'Il certificato precedente non è più valido. Il nuovo certificato va installato sul dispositivo e si attiva al primo accesso.',
+    'Il nuovo certificato va installato sul dispositivo e si attiva al primo accesso. Quello precedente non è più valido.',
   certificateRenewed: 'Certificato rinnovato',
   revokeCertificate: 'Revoca certificato',
-  revokeNote: 'Il dispositivo non può raggiungere il NAS fino al rinnovo del certificato.',
+  revokeNote: 'Il dispositivo non potrà raggiungere il NAS fino al rinnovo del certificato.',
   revoke: 'Revoca',
   removeDevice: 'Rimuovi dispositivo',
   removeNote:
@@ -125,7 +124,7 @@ export const it = {
     'L’accesso con certificato richiede il certificato del dispositivo importato nel browser e il NAS aperto in HTTPS.',
   mtlsTitle: 'Accesso solo con certificato',
   mtlsNote:
-    'Con l’opzione attiva il NAS risponde solo ai browser con il certificato di un dispositivo registrato. L’attivazione richiede un dispositivo aggiunto, il suo file .p12 importato nel browser e il NAS aperto in HTTPS.',
+    'Il NAS risponde solo ai browser con il certificato di un dispositivo registrato. L’attivazione richiede un dispositivo aggiunto, il suo file .p12 importato nel browser e il NAS aperto in HTTPS.',
   mtlsUnavailable: 'Opzione non disponibile senza un’autorità di certificazione.',
   mtlsOnTitle: 'Attiva accesso con certificato',
   mtlsOffTitle: 'Disattiva accesso con certificato',
@@ -137,7 +136,7 @@ export const it = {
   credentialNote:
     'Il file va installato solo su questo dispositivo. Ogni dispositivo ha un certificato proprio, revocabile singolarmente.',
   credentialPassword: 'Password del file',
-  credentialPasswordNote: 'Visualizzata solo ora e richiesta durante l’installazione del file.',
+  credentialPasswordNote: 'Mostrata solo ora e richiesta per installare il file.',
   downloadCertificate: 'Scarica certificato',
   authorityTitle: 'Autorità del NAS',
   authorityNote:
@@ -157,31 +156,30 @@ export const it = {
   fields: { username: 'Nome utente', password: 'Password' },
   noRefused: 'Nessun accesso rifiutato.',
   notifyOff:
-    'La registrazione dei tentativi di accesso rifiutati è disattivata. L’opzione «Notifica accessi falliti» è disponibile nella sezione Accesso.',
+    'Registrazione degli accessi rifiutati disattivata. Si attiva con l’opzione «Notifica accessi falliti» della sezione Accesso.',
 
   certificatesIntro:
     'Certificato HTTPS del NAS con indirizzi coperti, autorità di firma e scadenza.',
   httpsOff: 'HTTPS non attivo. Il certificato è pronto ma non viene usato.',
   plainConnection:
-    'Pagina aperta in HTTP. La connessione non è cifrata e il browser la segnala come non sicura indipendentemente dal certificato installato.',
+    'Pagina aperta in HTTP. La connessione non è cifrata e il browser la segnala come non sicura, anche con il certificato installato.',
   openHttps: 'Apri in HTTPS',
   httpsSettingsTitle: 'Connessione HTTPS',
   httpsSettingsNote:
-    'La porta e il reindirizzamento si applicano senza rigenerare il certificato o modificare l’autorità del NAS.',
+    'Porta e reindirizzamento si applicano senza modificare il certificato o l’autorità del NAS.',
   httpsPort: 'Porta HTTPS',
   forceHttps: 'Forza HTTPS',
   forceHttpsNote:
     'Reindirizza gli accessi HTTP verso HTTPS sulla porta scelta. Lo schermo collegato al NAS mantiene il proprio accesso locale.',
   invalidHttpsPort: 'La porta deve essere un numero intero tra 1 e 65535.',
   httpsSaveNote:
-    'Il certificato rimane invariato. Se cambia la porta HTTPS o attivi il reindirizzamento, la console viene aperta sul nuovo indirizzo. Una porta già occupata non viene applicata.',
+    'Il certificato resta invariato. Con il cambio della porta o l’attivazione del reindirizzamento la console si apre al nuovo indirizzo. Una porta già occupata non viene applicata.',
   httpsPortUnavailable: 'La porta HTTPS è già occupata o non disponibile.',
-  httpsSaveFailed:
-    'Non è stato possibile applicare le impostazioni HTTPS. La connessione precedente rimane attiva.',
+  httpsSaveFailed: 'Impostazioni HTTPS non applicate. Resta attiva la connessione precedente.',
   hostNotCovered:
-    'Il NAS è stato raggiunto come «{host}», indirizzo non coperto dal certificato. Il browser lo segnala come non sicuro, anche con l’autorità installata, finché l’indirizzo non viene aggiunto ai nomi del certificato.',
+    'L’indirizzo «{host}» non è coperto dal certificato. Il browser lo segnala come non sicuro, anche con l’autorità installata, finché non viene aggiunto ai nomi del certificato.',
   hostCovered:
-    'L’indirizzo «{host}» è incluso nel certificato in uso. Se il browser mostra ancora un avviso di sicurezza, installa l’autorità del NAS tra le autorità attendibili di questo dispositivo.',
+    'L’indirizzo «{host}» è incluso nel certificato. Se il browser mostra ancora un avviso, è necessario installare l’autorità del NAS tra quelle attendibili del dispositivo.',
   activeCertificate: 'Certificato in uso',
   certificateSources: { nas: 'Del NAS', custom: 'Personalizzato' },
   certificateSubject: 'Soggetto',
@@ -190,13 +188,13 @@ export const it = {
   validFrom: 'Valido dal',
   renewServerCertificate: 'Rigenera certificato',
   renewServerNote:
-    'Viene emesso subito un nuovo certificato con la stessa autorità, quindi i browser che la considerano attendibile non richiedono modifiche. È richiesta la password dell’account.',
+    'Il nuovo certificato usa la stessa autorità, quindi i browser che la considerano attendibile non richiedono modifiche. È richiesta la password dell’account.',
   useNasCertificate: 'Torna al certificato del NAS',
   useNasNote:
-    'Il certificato personalizzato verrà eliminato e il NAS torna a usare il proprio. È richiesta la password dell’account.',
+    'Il certificato personalizzato verrà eliminato e sostituito da quello del NAS. È richiesta la password dell’account.',
   extraNamesTitle: 'Indirizzi aggiuntivi',
   extraNamesNote:
-    'Indirizzi coperti automaticamente dal certificato del NAS. È possibile aggiungere altri indirizzi di accesso, come un dominio, un nome dinamico o l’indirizzo di una VPN o di un inoltro.',
+    'Indirizzi coperti automaticamente dal certificato. È possibile aggiungerne altri, come un dominio, un nome dinamico o l’indirizzo di una VPN.',
   extraNameHint: 'nas.esempio.it o 10.8.0.2',
   addName: 'Aggiungi',
   saveNames: 'Salva indirizzi',
@@ -291,10 +289,9 @@ export const it = {
     disabled: 'Antivirus disabilitato',
     enable: 'Abilita e installa l’antivirus',
     disable: 'Disabilita antivirus',
-    disabledNote:
-      'L’antivirus è disattivato per impostazione predefinita. L’attivazione installa l’antivirus e scarica le firme.',
+    disabledNote: 'L’attivazione installa l’antivirus e scarica le firme.',
     enabledNote:
-      'L’antivirus esegue le scansioni richieste e mantiene aggiornate le firme. Le scansioni periodiche vengono eseguite anche con l’app chiusa.',
+      'Le firme vengono aggiornate automaticamente e le scansioni pianificate vengono eseguite anche con l’app chiusa.',
     progress: 'Avanzamento operazione',
     scan: 'Scansione',
     signatures: 'Firme antivirus del {date}.',
@@ -317,10 +314,10 @@ export const it = {
     skipped: 'Saltati perché non modificati',
     skipUnchanged: 'Ignora i file non modificati dall’ultima scansione',
     incrementalNote:
-      'I file trovati puliti e non modificati da allora vengono saltati. Dopo 30 giorni vengono controllati di nuovo con le firme aggiornate.',
+      'I file puliti e non modificati vengono saltati e controllati di nuovo dopo 30 giorni.',
     scannedArchive: 'File già controllati',
     scannedArchiveNote:
-      'La scansione rapida, e la personalizzata con l’opzione attiva, salta i file già controllati e non modificati. Dopo questa operazione la scansione successiva controlla tutti i file.',
+      'I file già controllati e non modificati vengono saltati dalle scansioni successive. Dopo la cancellazione dell’elenco vengono controllati tutti.',
     forgetScanned: 'Dimentica i file già scansionati',
     clean: 'Scansione completata senza minacce rilevate.',
     quarantine: 'Quarantena',
@@ -329,12 +326,11 @@ export const it = {
     restore: 'Ripristina',
     delete: 'Elimina definitivamente',
     restoreNote:
-      'Il file tornerà nel percorso originale. Può contenere una minaccia. Un file già presente non viene sovrascritto.',
-    deleteNote:
-      'Il file in quarantena sarà eliminato definitivamente. L’operazione non può essere annullata.',
+      'Il file tornerà nel percorso originale e può contenere una minaccia. Un file già presente non viene sovrascritto.',
+    deleteNote: 'Il file in quarantena verrà eliminato definitivamente.',
     autoQuarantine: 'Quarantena automatica',
     quarantineNote:
-      'I file rilevati vengono isolati in una cartella privata sul NAS, da cui possono essere ripristinati o eliminati. Senza quarantena automatica le minacce vengono solo segnalate.',
+      'I file rilevati vengono isolati e possono essere ripristinati o eliminati. Senza quarantena automatica le minacce vengono solo segnalate.',
     bootScan: "Scansione all'avvio del sistema",
     shutdownScan: 'Scansione allo spegnimento del sistema',
     lifecycleTitle: 'Avvio e spegnimento',
@@ -353,7 +349,7 @@ export const it = {
       'È previsto uno spegnimento o riavvio entro 30 minuti. La scansione potrebbe essere interrotta.',
     schedulerEnabled: 'Abilita scansioni periodiche',
     scheduleNote:
-      'Gli orari seguono il fuso orario del NAS. Le scansioni pianificate usano le opzioni del tipo scelto. Con una scansione già in corso, quella pianificata viene saltata e notificata.',
+      'Gli orari seguono il fuso orario del NAS. Una scansione pianificata viene saltata e notificata se un’altra è in corso.',
     job: 'Scansione pianificata',
     jobEnabled: 'Scansione pianificata attiva',
     addJob: 'Aggiungi scansione pianificata',
@@ -407,21 +403,19 @@ export const it = {
     loadingStatus: 'Lettura dello stato del motore di cifratura in corso',
     notInstalled: 'Motore di cifratura non installato',
     notInstalledNote:
-      'Il motore viene scaricato dalla sua release, verificato e installato come servizio a sé, acceso al termine. Le chiavi si creano dopo, con l’attivazione.',
-    unavailable: 'Su questa installazione il motore di cifratura non può essere installato.',
+      'Il motore viene scaricato, verificato, installato e avviato. Le chiavi vengono create con l’attivazione.',
+    unavailable: 'Il motore di cifratura non è disponibile in questa installazione.',
     install: 'Installa il motore',
     progress: 'Motore di cifratura',
     version: 'Versione {version}',
     enabled: 'Motore acceso',
-    enabledNote:
-      'Acceso, il motore parte con il NAS e risponde al File Manager e al Backup Manager.',
+    enabledNote: 'Il motore si avvia con il NAS ed è usato dalle app File e Backup.',
     off: 'Motore spento',
-    offNote:
-      'Le chiavi restano sul NAS. Con il motore di nuovo acceso i file cifrati tornano apribili.',
-    notRunning: 'Il motore è acceso ma non risponde. Il registro di sistema ne indica il motivo.',
+    offNote: 'Le chiavi restano sul NAS. I file cifrati si aprono di nuovo con il motore acceso.',
+    notRunning: 'Il motore è acceso ma non risponde. Il motivo è nel journal di sistema.',
     activation: 'Attivazione',
     activationNote:
-      'L’attivazione crea la chiave predefinita del NAS, protetta da una password, e la chiave di recupero, rappresentata da 24 parole mostrate una sola volta.',
+      'L’attivazione crea la chiave predefinita, protetta da una password, e una chiave di recupero di 24 parole mostrate una sola volta.',
     password: 'Password della chiave predefinita',
     passwordConfirm: 'Conferma password',
     passwordRules: 'Almeno {min} caratteri.',
@@ -429,21 +423,23 @@ export const it = {
     activate: 'Attiva la cifratura',
     words: 'Parole di recupero',
     wordsNote:
-      'Queste 24 parole aprono ogni file cifrato dal NAS, anche con la password persa o con il NAS non più disponibile. Vanno trascritte e conservate lontano dal NAS, perché non vengono più mostrate.',
+      'Queste 24 parole aprono ogni file cifrato dal NAS, anche senza la password o senza il NAS. Vanno trascritte e conservate altrove, perché non vengono più mostrate.',
     recoveryFingerprint: 'Impronta della chiave di recupero',
     downloadRecovery: 'Scarica la chiave di recupero',
     verifyWords: 'Verifica le parole',
-    verifyNote: 'Le 24 parole trascritte, separate da spazi, confermano che la copia è corretta.',
+    verifyNote:
+      'Le 24 parole trascritte, separate da spazi, per verificare che la copia sia corretta.',
     wordsField: 'Le 24 parole',
     check: 'Verifica',
-    verified: 'Parole corrette, la chiave di recupero è stata trascritta correttamente.',
+    verified: 'Le parole trascritte sono corrette.',
     skip: 'Salta la verifica',
     skipWarning:
-      'Senza verifica un errore di trascrizione si scopre solo quando serve la chiave di recupero, e le parole non vengono più mostrate.',
+      'Senza verifica, un errore di trascrizione emerge solo al momento del recupero. Le parole non vengono più mostrate.',
     skipConfirm: 'Chiudi senza verificare',
     done: 'Fine',
     keys: 'Chiavi',
-    keysNote: 'I file delle chiavi aprono i file cifrati con GnuPG su un altro computer.',
+    keysNote:
+      'Con i file delle chiavi i file cifrati si aprono anche su un altro computer con GnuPG.',
     downloadDefault: 'Scarica la chiave predefinita',
     defaultKeyNote: 'Il file resta protetto dalla password della chiave predefinita.',
     recovery: 'Chiave di recupero',
@@ -457,16 +453,16 @@ export const it = {
     passwordChanged: 'Password cambiata.',
     ruleKeys: 'Chiavi delle regole di backup',
     ruleKeysNote:
-      'Ogni regola di backup con una password propria ha una chiave sul NAS. Dopo l’eliminazione della chiave i backup si aprono ancora con il file della chiave copiato accanto a essi o con la chiave di recupero.',
+      'Ogni regola di backup con password propria ha una chiave sul NAS. Senza di essa i backup si aprono con il file della chiave copiato accanto a essi o con la chiave di recupero.',
     noRuleKeys: 'Nessuna chiave di regola presente.',
     appRemoved: 'Applicazione non più installata',
     removeRuleKey: 'Elimina chiave',
     removeRuleKeyNote:
-      'La chiave viene eliminata dal NAS dopo la verifica della password della regola. Le regole che la usano non possono più cifrare.',
+      'Le regole che usano la chiave non potranno più cifrare. È richiesta la password della regola.',
     rulePassword: 'Password della regola',
     removal: 'Rimozione',
     removalNote:
-      'Il motore viene disinstallato. Le chiavi restano sul NAS e una nuova installazione apre di nuovo i file cifrati.',
+      'Il motore viene disinstallato e le chiavi restano sul NAS. Una nuova installazione permette di riaprire i file cifrati.',
     remove: 'Rimuovi il motore',
     removeConfirm: 'Conferma rimozione',
     phases: {

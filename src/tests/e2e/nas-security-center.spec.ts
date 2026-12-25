@@ -261,13 +261,17 @@ test('the access settings are read and saved through the launcher', async ({ pag
 test('an allowed address is added, refused when malformed, and removed', async ({ page }) => {
   const app = await openInShell(page);
 
-  await expect(app.getByTestId('access_rules_note')).toContainText('non è limitato dall’indirizzo');
+  await expect(app.getByTestId('access_rules_note')).toContainText(
+    'è raggiungibile da qualsiasi indirizzo',
+  );
   await app.getByTestId('access_rule_open').click();
   await app.getByTestId('access_rule_kind_range').click();
   await app.getByTestId('access_rule_value').fill('192.168.77.0/24');
   await app.getByTestId('access_rule_label').fill('Rete di prova');
   await app.getByTestId('access_rule_add').click();
-  await expect(app.getByTestId('access_rules_note')).toContainText('esclusivamente agli indirizzi');
+  await expect(app.getByTestId('access_rules_note')).toContainText(
+    'consentito solo agli indirizzi',
+  );
   await expect(app.getByTestId('access_rule_form')).toHaveCount(0);
   await expect(app.getByTestId('access_rules')).toContainText('Rete di prova');
 
@@ -278,7 +282,9 @@ test('an allowed address is added, refused when malformed, and removed', async (
   await expect(app.getByTestId('access_rule_form')).toBeVisible();
 
   await app.getByRole('button', { name: 'Rimuovi 192.168.77.0/24' }).click();
-  await expect(app.getByTestId('access_rules_note')).toContainText('non è limitato dall’indirizzo');
+  await expect(app.getByTestId('access_rules_note')).toContainText(
+    'è raggiungibile da qualsiasi indirizzo',
+  );
 });
 
 test('the security log lists the refused sign-ins and says when they are not recorded', async ({
@@ -454,9 +460,7 @@ test('HTTPS settings save the chosen port and slider without changing the certif
   await app.getByTestId('https_port').fill('8443');
   await app.getByTestId('force_https_switch').click();
   await app.getByTestId('https_save').click();
-  await expect(app.getByTestId('password_confirm')).toContainText(
-    'Il certificato rimane invariato',
-  );
+  await expect(app.getByTestId('password_confirm')).toContainText('Il certificato resta invariato');
   await app.getByTestId('password_confirm_input').fill('segreta');
   await app.getByTestId('password_confirm_submit').click();
   await expect(app.getByTestId('password_confirm')).toHaveCount(0);
@@ -572,7 +576,7 @@ test('restores or deletes a file in quarantine, and turns the antivirus off from
     .getByTestId('quarantine_q-eicar-zip')
     .getByRole('button', { name: 'Elimina definitivamente' })
     .click();
-  await expect(app.getByRole('dialog')).toContainText('non può essere annullata');
+  await expect(app.getByRole('dialog')).toContainText('verrà eliminato definitivamente');
   await app.getByTestId('quarantine_confirm').click();
   await expect(app.getByTestId('antivirus_quarantine_empty')).toContainText(
     'La quarantena è vuota.',
@@ -597,7 +601,7 @@ test('a custom scan skips the unchanged files when asked, and the settings forge
   await app.getByTestId('antivirus_open_settings').click();
   await app.getByRole('dialog').getByTestId('antivirus_enable').click();
   await expect(app.getByTestId('antivirus_scans')).toBeVisible();
-  await expect(app.getByTestId('antivirus_scans')).toContainText('Dopo 30 giorni');
+  await expect(app.getByTestId('antivirus_scans')).toContainText('dopo 30 giorni');
   await expect(app.getByTestId('antivirus_skip_unchanged')).toHaveCount(0);
   await app.getByTestId('antivirus_kind_custom').click();
   await expect(app.getByTestId('antivirus_skip_unchanged')).not.toBeChecked();

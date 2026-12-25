@@ -20,13 +20,13 @@ export const en: typeof it = {
   decrease: 'Decrease',
   close: 'Close',
   refresh: 'Refresh',
-  launcherUnavailable: 'The launcher is currently unavailable.',
+  launcherUnavailable: 'The launcher does not answer.',
 
   accessIntro:
-    'Management of access notifications, failed sign-in lockouts and authorized NAS addresses.',
+    'Sign-in notifications, lockout of failed attempts and addresses allowed to reach the NAS.',
   notifyFailures: 'Notify failed access',
   notifyFailuresNote:
-    'Refused sign-in attempts are recorded in the security log and generate notifications with the source address, invalid credential and event date.',
+    'Every refused sign-in is recorded in the security log and notified with source address, wrong credential and date.',
   signInLock: 'Lock after failed attempts',
   signInLockNote:
     'Once the maximum number of failed attempts is reached, the source address is blocked for the configured duration.',
@@ -35,7 +35,7 @@ export const en: typeof it = {
   signInLockUnavailable: 'The gateway is unavailable. Lockout settings are not accessible.',
   discovery: 'Network discovery (NAS Finder)',
   discoveryNote:
-    'Lets NAS Finder find the NAS on the local network. The NAS answers only devices of the same network and shares no account or sign-in data.',
+    'Lets NAS Finder find the NAS on the local network, without sharing account or sign-in data.',
   discoveryStates: { active: 'Active', off: 'Off', problem: 'Needs attention' },
   discoveryDetails: 'Discovery status',
   discoveryPort: 'Port',
@@ -53,12 +53,12 @@ export const en: typeof it = {
   discoverySilentNote:
     'The gateway is not listening on port {port}, so NAS Finder cannot find the NAS.',
   discoveryNotAppliedNote:
-    'The last change of the firewall was not applied. Turn the option off and on again to retry.',
+    'Firewall change not applied. To retry, the option has to be turned off and on again.',
   allowedAddresses: 'Allowed addresses',
   allowedAddressesOn:
-    'NAS access is restricted to the listed addresses and networks. Established connections remain active.',
+    'NAS access allowed only to the listed addresses and networks. Open connections stay active.',
   allowedAddressesOff:
-    'Without rules, NAS access is not restricted by source address. Adding the first rule enables the filter.',
+    'Without rules the NAS can be reached from any address. The first rule turns the filter on.',
   noAllowedAddresses: 'No access rules configured.',
   addAddress: 'Add address',
   accessRuleKind: 'Kind',
@@ -69,11 +69,10 @@ export const en: typeof it = {
   accessRuleLabelHint: 'Laptop in the study',
   addedOn: 'Added on',
 
-  devicesIntro: 'The devices allowed in with a certificate of the NAS, and where they stand.',
+  devicesIntro: 'Devices with an access certificate of the NAS and their status.',
   addDevice: 'Add device',
   newDevice: 'New device',
-  newDeviceNote:
-    'The certificate is made for this device only. The account password is needed once more.',
+  newDeviceNote: 'The certificate is valid for this device only. The account password is required.',
   deviceReady: 'Device added',
   deviceDetails: 'Device details',
   deviceName: 'Name',
@@ -107,12 +106,12 @@ export const en: typeof it = {
   activatedOn: 'Activated on',
   renewCertificate: 'Renew certificate',
   renewNote:
-    'The current certificate is no longer valid. The new certificate becomes active at the first sign-in.',
+    'The current certificate will no longer be valid. The new one has to be installed on the device and becomes active at the first sign-in.',
   renewedNote:
-    'The previous certificate is no longer valid. The new certificate has to be installed on the device and becomes active at the first sign-in.',
+    'The new certificate has to be installed on the device and becomes active at the first sign-in. The previous one is no longer valid.',
   certificateRenewed: 'Certificate renewed',
   revokeCertificate: 'Revoke certificate',
-  revokeNote: 'The device no longer reaches the NAS until a renewal gives it a new certificate.',
+  revokeNote: 'The device will not reach the NAS until its certificate is renewed.',
   revoke: 'Revoke',
   removeDevice: 'Remove device',
   removeNote: 'The device and its certificates will be deleted. This cannot be undone.',
@@ -125,7 +124,7 @@ export const en: typeof it = {
     'Certificate access requires the device certificate imported in the browser and the NAS opened over HTTPS.',
   mtlsTitle: 'Access with a certificate only',
   mtlsNote:
-    'With this option on, the NAS answers only browsers with the certificate of a registered device. Before turning it on, add a device, import its .p12 file into the browser with the password shown and open the NAS over HTTPS.',
+    'The NAS answers only browsers with the certificate of a registered device. Turning it on requires an added device, its .p12 file imported into the browser and the NAS opened over HTTPS.',
   mtlsUnavailable: 'Option not available without a certificate authority.',
   mtlsOnTitle: 'Turn on access with a certificate',
   mtlsOffTitle: 'Turn off access with a certificate',
@@ -135,13 +134,13 @@ export const en: typeof it = {
     'The NAS can be reached again from any browser with username and password. The account password is required.',
   credentialTitle: 'Device certificate',
   credentialNote:
-    'The file goes on this device only. Every device has its own certificate, so it is recognised and revoked on its own.',
+    'The file has to be installed on this device only. Every device has its own certificate, which can be revoked individually.',
   credentialPassword: 'File password',
-  credentialPasswordNote: 'Shown only now and requested while installing the file.',
+  credentialPasswordNote: 'Shown only now and required to install the file.',
   downloadCertificate: 'Download certificate',
   authorityTitle: 'NAS authority',
   authorityNote:
-    'Installed among the trusted authorities, it spares the browser warnings about the connection to the NAS.',
+    'Once installed among the trusted authorities, it avoids the browser warnings about the connection to the NAS.',
   downloadAuthority: 'Download authority',
   wrongPassword: 'Wrong password',
   tooManyAttempts: 'Too many attempts. Retry in a few minutes.',
@@ -157,30 +156,30 @@ export const en: typeof it = {
   fields: { username: 'Username', password: 'Password' },
   noRefused: 'No refused sign-in.',
   notifyOff:
-    'Recording of refused sign-in attempts is disabled. The “Notify failed access” option is available in the Access section.',
+    'Recording of refused sign-ins turned off. It is turned on with the “Notify failed access” option of the Access section.',
 
   certificatesIntro:
     'HTTPS certificate of the NAS with covered addresses, signing authority and expiry.',
   httpsOff: 'HTTPS not active. The certificate is ready but not used.',
   plainConnection:
-    'Page open over HTTP. The connection is not encrypted and the browser flags it as not secure regardless of the installed certificate.',
+    'Page opened over HTTP. The connection is not encrypted and the browser flags it as not secure, even with the certificate installed.',
   openHttps: 'Open over HTTPS',
   httpsSettingsTitle: 'HTTPS connection',
   httpsSettingsNote:
-    'The port and redirection apply without regenerating the certificate or changing the NAS authority.',
+    'Port and redirection apply without changing the certificate or the authority of the NAS.',
   httpsPort: 'HTTPS port',
   forceHttps: 'Force HTTPS',
   forceHttpsNote:
-    'Redirect HTTP access to HTTPS on the selected port. The screen connected to the NAS keeps its local access.',
+    'Redirects HTTP access to HTTPS on the selected port. The screen connected to the NAS keeps its local access.',
   invalidHttpsPort: 'The port must be a whole number between 1 and 65535.',
   httpsSaveNote:
-    'The certificate stays unchanged. When the HTTPS port changes or redirection is enabled, the console opens at the new address. An occupied port will not be applied.',
+    'The certificate stays unchanged. After a port change or once redirection is turned on, the console opens at the new address. A port already in use is not applied.',
   httpsPortUnavailable: 'The HTTPS port is already in use or unavailable.',
-  httpsSaveFailed: 'HTTPS settings could not be applied. The previous connection remains active.',
+  httpsSaveFailed: 'HTTPS settings not applied. The previous connection stays active.',
   hostNotCovered:
-    'The NAS was reached as “{host}”, an address not covered by the certificate. The browser flags it as not secure, even with the authority installed, until the address is added to the names of the certificate.',
+    'The address “{host}” is not covered by the certificate. The browser flags it as not secure, even with the authority installed, until it is added to the names of the certificate.',
   hostCovered:
-    'The address “{host}” is included in the certificate in use. If the browser still shows a security warning, install the NAS authority among the trusted authorities of this device.',
+    'The address “{host}” is included in the certificate. If the browser still shows a warning, the authority of the NAS has to be installed among the trusted ones of the device.',
   activeCertificate: 'Certificate in use',
   certificateSources: { nas: 'The NAS’s own', custom: 'Custom' },
   certificateSubject: 'Subject',
@@ -189,13 +188,13 @@ export const en: typeof it = {
   validFrom: 'Valid from',
   renewServerCertificate: 'Issue a new certificate',
   renewServerNote:
-    'A new certificate is issued at once with the same authority, so browsers that trust it need no change. The account password is required.',
-  useNasCertificate: 'Back to the NAS’s certificate',
+    'The new certificate uses the same authority, so browsers that trust it need no change. The account password is required.',
+  useNasCertificate: 'Back to the NAS certificate',
   useNasNote:
-    'The custom certificate will be deleted and the NAS uses its own again. The account password is required.',
+    'The custom certificate will be deleted and replaced by the one of the NAS. The account password is required.',
   extraNamesTitle: 'Additional addresses',
   extraNamesNote:
-    'Addresses covered automatically by the certificate of the NAS. Other access addresses can be added, such as a domain, a dynamic name or the address of a VPN or of a forward.',
+    'Addresses covered automatically by the certificate. Others can be added, such as a domain, a dynamic name or the address of a VPN.',
   extraNameHint: 'nas.example.org or 10.8.0.2',
   addName: 'Add',
   saveNames: 'Save addresses',
@@ -204,7 +203,7 @@ export const en: typeof it = {
   invalidName: 'Invalid address. Domain names, also with *., and IP addresses are allowed.',
   customTitle: 'Custom certificate',
   customNote:
-    'A certificate signed by another authority (Let’s Encrypt, for instance) with its private key, both in PEM. It takes the place of the NAS’s own while it is valid.',
+    'Certificate signed by another authority, for example Let’s Encrypt, with its private key in PEM format. It replaces the one of the NAS until it expires.',
   certificateFile: 'Certificate (.crt, .pem)',
   keyFile: 'Private key (.key, .pem)',
   uploadCertificate: 'Upload certificate',
@@ -290,10 +289,9 @@ export const en: typeof it = {
     disabled: 'Antivirus disabled',
     enable: 'Enable and install the antivirus',
     disable: 'Disable antivirus',
-    disabledNote:
-      'The antivirus is off by default. Turning it on installs the antivirus and downloads the signatures.',
+    disabledNote: 'Turning it on installs the antivirus and downloads the signatures.',
     enabledNote:
-      'The antivirus runs the requested scans and keeps the signatures updated. Periodic scans run even with the app closed.',
+      'The signatures are updated automatically and scheduled scans run even with the app closed.',
     progress: 'Operation progress',
     scan: 'Scan',
     signatures: 'Antivirus signatures of {date}.',
@@ -315,11 +313,10 @@ export const en: typeof it = {
     found: 'Threats detected',
     skipped: 'Skipped as unchanged',
     skipUnchanged: 'Ignore the files unchanged since the last scan',
-    incrementalNote:
-      'Files found clean and unchanged since are skipped. After 30 days they are checked again with the updated signatures.',
+    incrementalNote: 'Clean and unchanged files are skipped and checked again after 30 days.',
     scannedArchive: 'Files already checked',
     scannedArchiveNote:
-      'The quick scan, and the custom one with the option on, skips files already checked and unchanged. After this operation the next scan checks all files.',
+      'Files already checked and unchanged are skipped by the next scans. Once the list is cleared, all files are checked.',
     forgetScanned: 'Forget the files already scanned',
     clean: 'Scan completed with no threats detected.',
     quarantine: 'Quarantine',
@@ -328,11 +325,11 @@ export const en: typeof it = {
     restore: 'Restore',
     delete: 'Delete permanently',
     restoreNote:
-      'The file will return to its original location. It may contain a threat. Existing files are never overwritten.',
-    deleteNote: 'The quarantined file will be permanently deleted. This cannot be undone.',
+      'The file will return to its original location and may contain a threat. An existing file is not overwritten.',
+    deleteNote: 'The quarantined file will be deleted permanently.',
     autoQuarantine: 'Automatic quarantine',
     quarantineNote:
-      'Detected files are isolated in a private folder on the NAS, where they can be restored or deleted. Without automatic quarantine, threats are only reported.',
+      'Detected files are isolated and can be restored or deleted. Without automatic quarantine, threats are only reported.',
     bootScan: 'Scan at OS startup',
     shutdownScan: 'Scan at OS shutdown',
     lifecycleTitle: 'Startup and shutdown',
@@ -349,7 +346,7 @@ export const en: typeof it = {
     powerSoon: 'Shutdown or restart is scheduled within 30 minutes. The scan may be interrupted.',
     schedulerEnabled: 'Enable periodic scans',
     scheduleNote:
-      'Times use the NAS timezone. Each scheduled scan uses the options of its scan type. If a scan is already running, the scheduled one is skipped and a notification is recorded.',
+      'Times follow the timezone of the NAS. A scheduled scan is skipped and notified if another one is running.',
     job: 'Scheduled scan',
     jobEnabled: 'Scheduled scan enabled',
     addJob: 'Add scheduled scan',
@@ -398,24 +395,23 @@ export const en: typeof it = {
   },
   encryption: {
     intro:
-      'Encryption of the files and folders of the NAS in the OpenPGP format. Encrypted files also open outside the NAS with GnuPG.',
+      'Encryption of NAS files and folders in the OpenPGP format. Encrypted files also open outside the NAS with GnuPG.',
     loadingStatus: 'Reading the state of the encryption engine',
     notInstalled: 'Encryption engine not installed',
     notInstalledNote:
-      'The engine is downloaded from its release, verified and installed as a service of its own, turned on at the end. The keys are created afterwards, by the activation.',
-    unavailable: 'The encryption engine cannot be installed on this installation.',
+      'The engine is downloaded, verified, installed and started. The keys are created by the activation.',
+    unavailable: 'The encryption engine is not available in this installation.',
     install: 'Install the engine',
     progress: 'Encryption engine',
     version: 'Version {version}',
     enabled: 'Engine on',
-    enabledNote:
-      'When on, the engine starts with the NAS and answers the File Manager and the Backup Manager.',
+    enabledNote: 'The engine starts with the NAS and is used by the Files and Backup apps.',
     off: 'Engine off',
-    offNote: 'The keys stay on the NAS. With the engine on again the encrypted files open again.',
-    notRunning: 'The engine is on but does not answer. The system journal records the reason.',
+    offNote: 'The keys stay on the NAS. Encrypted files open again once the engine is on.',
+    notRunning: 'The engine is on but does not answer. The reason is in the system journal.',
     activation: 'Activation',
     activationNote:
-      'The activation creates the default key of the NAS, protected by a password, and the recovery key, represented by 24 words shown only once.',
+      'The activation creates the default key, protected by a password, and a recovery key of 24 words shown only once.',
     password: 'Password of the default key',
     passwordConfirm: 'Password confirmation',
     passwordRules: 'At least {min} characters.',
@@ -423,21 +419,22 @@ export const en: typeof it = {
     activate: 'Activate encryption',
     words: 'Recovery words',
     wordsNote:
-      'These 24 words open every file the NAS encrypted, also when the password is lost or the NAS is gone. They have to be written down and kept away from the NAS, since they are not shown again.',
+      'These 24 words open every file encrypted by the NAS, even without the password or the NAS. They have to be written down and kept elsewhere, since they are not shown again.',
     recoveryFingerprint: 'Fingerprint of the recovery key',
     downloadRecovery: 'Download the recovery key',
     verifyWords: 'Verify the words',
-    verifyNote: 'The 24 words written down, separated by spaces, confirm that the copy is right.',
+    verifyNote:
+      'The 24 words written down, separated by spaces, to check that the copy is correct.',
     wordsField: 'The 24 words',
     check: 'Verify',
-    verified: 'Words correct, the recovery key was transcribed correctly.',
+    verified: 'The words written down are correct.',
     skip: 'Skip the verification',
     skipWarning:
-      'Without the verification a mistake in the copy shows only when the recovery key is needed, and the words are not shown again.',
+      'Without the check, a copy mistake shows up only during a recovery. The words are not shown again.',
     skipConfirm: 'Close without verifying',
     done: 'Done',
     keys: 'Keys',
-    keysNote: 'The key files open the encrypted files with GnuPG on another computer.',
+    keysNote: 'With the key files the encrypted files also open on another computer with GnuPG.',
     downloadDefault: 'Download the default key',
     defaultKeyNote: 'The file stays protected by the password of the default key.',
     recovery: 'Recovery key',
@@ -451,16 +448,16 @@ export const en: typeof it = {
     passwordChanged: 'Password changed.',
     ruleKeys: 'Keys of the backup rules',
     ruleKeysNote:
-      'Each backup rule with its own password has a key on the NAS. Once the key is removed, the backups still open with the key file copied beside them or with the recovery key.',
+      'Each backup rule with its own password has a key on the NAS. Without it the backups open with the key file copied beside them or with the recovery key.',
     noRuleKeys: 'No rule key present.',
     appRemoved: 'Application no longer installed',
     removeRuleKey: 'Remove key',
     removeRuleKeyNote:
-      'The key is removed from the NAS once the password of the rule is verified. The rules that use it can no longer encrypt.',
+      'The rules that use the key will no longer be able to encrypt. The password of the rule is required.',
     rulePassword: 'Password of the rule',
     removal: 'Removal',
     removalNote:
-      'The engine is uninstalled. The keys stay on the NAS and a new installation opens the encrypted files again.',
+      'The engine is uninstalled and the keys stay on the NAS. A new installation allows opening the encrypted files again.',
     remove: 'Remove the engine',
     removeConfirm: 'Confirm removal',
     phases: {

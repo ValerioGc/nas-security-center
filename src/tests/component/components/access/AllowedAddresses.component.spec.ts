@@ -30,12 +30,12 @@ beforeEach(() => setLocale('it'));
 describe('the allowed addresses', () => {
   it('says whether the list restricts anything at all', () => {
     expect(list().get('[data-testid="access_rules_note"]').text()).toContain(
-      'non è limitato dall’indirizzo',
+      'è raggiungibile da qualsiasi indirizzo',
     );
 
     const restricted = list([laptop]);
     expect(restricted.get('[data-testid="access_rules_note"]').text()).toContain(
-      'esclusivamente agli indirizzi',
+      'solo agli indirizzi',
     );
     expect(restricted.get('[data-testid="access_rules_row_1"]').text()).toContain('-');
   });
