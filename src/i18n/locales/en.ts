@@ -296,6 +296,9 @@ export const en: typeof it = {
       'The antivirus runs the requested scans and keeps the signatures updated. Periodic scans run even with the app closed.',
     progress: 'Operation progress',
     scan: 'Scan',
+    signatures: 'Antivirus signatures of {date}.',
+    signaturesOutdated:
+      'Antivirus signatures of {date}, not updated for more than 7 days. The most recent threats may not be detected.',
     scanType: 'Scan type',
     startScan: 'Start scan',
     paths: 'Absolute NAS paths, one per line',

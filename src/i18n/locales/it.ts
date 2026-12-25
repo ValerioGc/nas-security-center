@@ -297,6 +297,9 @@ export const it = {
       'L’antivirus esegue le scansioni richieste e mantiene aggiornate le firme. Le scansioni periodiche vengono eseguite anche con l’app chiusa.',
     progress: 'Avanzamento operazione',
     scan: 'Scansione',
+    signatures: 'Firme antivirus del {date}.',
+    signaturesOutdated:
+      'Firme antivirus del {date}, non aggiornate da più di 7 giorni. Le minacce più recenti potrebbero non essere rilevate.',
     scanType: 'Tipo di scansione',
     startScan: 'Avvia scansione',
     paths: 'Percorsi assoluti sul NAS, uno per riga',

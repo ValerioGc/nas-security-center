@@ -5,7 +5,8 @@ NAS and how.
 
 - **Antivirus**: graphical client for ClamAV, off at first. Enabling it installs `clamav` and
   `clamav-freshclam` through the same Debian package manager used by Email, shows the real
-  progress of apt and downloads the signatures. Full, quick, single-file or custom scans, chosen
+  progress of apt and downloads the signatures, whose date is shown with a warning after seven days
+  without updates. Full, quick, single-file or custom scans, chosen
   from selectable cards and started with a button; files and folders chosen through Explorer or as
   absolute paths. The quick scan skips the files found clean and not changed since, the custom one
   does so when its box is ticked; after 30 days a file is checked again. The settings icon, on the

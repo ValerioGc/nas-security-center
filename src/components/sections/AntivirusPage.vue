@@ -55,6 +55,19 @@ const selected = ref<ScanKind>('quick');
 
 const paths = ref('');
 
+/** The age at which ClamAV considers its signatures old, the same the launcher notifies. */
+const SIGNATURES_OLD_AFTER = 7 * 24 * 60 * 60 * 1000;
+
+const signatures = computed(() => {
+  const at = status.value?.definitions_at;
+  if (!at) {
+    return null;
+  }
+  const outdated = Date.now() - at > SIGNATURES_OLD_AFTER;
+  const text = outdated ? t.value.antivirus.signaturesOutdated : t.value.antivirus.signatures;
+  return { outdated, text: text.replace('{date}', formatMoment(at)) };
+});
+
 const skipUnchanged = ref(false);
 const confirmation = ref<null | { action: 'restore' | 'delete'; entry: QuarantineEntry }>(null);
 const confirmationOpen = ref(false);
@@ -193,6 +206,13 @@ async function confirmed() {
       <template v-else-if="!activating">
         <div class="surface_card page_panel" data-testid="antivirus_scans">
           <h2>{{ t.antivirus.scan }}</h2>
+          <p
+            v-if="signatures"
+            :class="signatures.outdated ? 'alert alert_warning' : 'muted'"
+            data-testid="antivirus_signatures"
+          >
+            {{ signatures.text }}
+          </p>
           <ScanKindPicker v-model="selected" :disabled="busy" />
           <label v-if="selected === 'file' || selected === 'custom'" class="field"
             >{{ t.antivirus.paths

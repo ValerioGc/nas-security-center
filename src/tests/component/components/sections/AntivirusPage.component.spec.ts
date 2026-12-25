@@ -62,6 +62,24 @@ it('starts disabled and is turned on and off only from its settings', async () =
   expect(wrapper.find('[data-testid="antivirus_settings"]').exists()).toBe(true);
 });
 
+it('shows the date of the signatures and warns when they are old', async () => {
+  vi.setSystemTime(new Date('2026-12-25T10:00:00Z'));
+  state = antivirusStatus(true);
+  const signatures = '[data-testid="antivirus_signatures"]';
+  const silent = await page();
+  expect(silent.find(signatures).exists()).toBe(false);
+
+  state.definitions_at = Date.parse('2026-12-24T10:00:00Z');
+  const fresh = await page();
+  expect(fresh.get(signatures).text()).toMatch(/^Firme antivirus del 24\/12\/26/);
+  expect(fresh.get(signatures).classes()).toEqual(['muted']);
+
+  state.definitions_at = Date.parse('2026-12-10T10:00:00Z');
+  const outdated = await page();
+  expect(outdated.get(signatures).text()).toContain('non aggiornate da più di 7 giorni');
+  expect(outdated.get(signatures).classes()).toContain('alert_warning');
+});
+
 it('shows a placeholder while it reads the state of the antivirus', async () => {
   vi.mocked(askNasShell).mockImplementation(() => new Promise<never>(() => undefined));
   const wrapper = mount(AntivirusPage);

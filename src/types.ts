@@ -179,6 +179,8 @@ export interface AntivirusStatus {
   installed: boolean;
   operation: { phase: string; progress: number | null; error: string | null };
   report: AntivirusReport;
+  /** When the signatures were built, missing from a launcher that does not say it. */
+  definitions_at?: number | null;
 }
 
 /** The encryption engine as the launcher reports it. */
