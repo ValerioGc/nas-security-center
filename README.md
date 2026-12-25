@@ -26,6 +26,10 @@ NAS and how.
   and certificate. From here a device is added, downloading its certificate and the authority of
   the NAS, and renewed, revoked or removed. Issuing a certificate and changing mTLS ask for the
   password of the account again; the device in use, with mTLS on, cannot lock itself out.
+- **Encryption**: the engine `nas-cipher`, off at first, which encrypts files in OpenPGP format. From
+  here it is installed, turned on or off and removed, its password is changed, its key files are
+  downloaded and the keys of the rules of the applications are listed. The activation shows the 24
+  words of the recovery key once.
 - **Certificates**: the certificate the NAS answers HTTPS with (who signs it, covered addresses,
   validity, fingerprint) and the authority of the NAS, with its download and a guide, system by
   system, to make it trusted. The page says why the browser marks the connection as not secure:

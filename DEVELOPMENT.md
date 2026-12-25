@@ -11,13 +11,15 @@ manifest and version are in `nas-app.json`, `package.json` and the Cargo metadat
 src/
   App.vue                       # Sidebar and chosen section
   components/layout/            # AppSidebar
-  components/sections/          # AccessPage, DevicesPage, SecurityLogsPage
-  components/access/            # AllowedAddresses: list, addition and removal
+  components/sections/          # One page for each section of the sidebar
+  components/access/            # AllowedAddresses, DiscoveryPanel
+  components/antivirus/         # Settings, choice of the scan and progress
+  components/certificates/      # Active certificate, names, custom one, authority and HTTPS port
+  components/encryption/        # Activation, passwords, keys and recovery words
   components/modals/            # Details and new device
   components/devices/           # MtlsPanel, DeviceIconPicker, CredentialPanel, PasswordConfirm
-  components/common/            # CommonModal (on NasModal), EmptyState
-  composables/useAccess.ts      # State and actions of the Access section
-  composables/useDevices.ts     # mTLS state and list of the devices
+  components/common/            # CommonModal (on NasModal), CollapsibleCard, EmptyState
+  composables/                  # State and actions, one file for each section
   composables/useNasLauncherContext.ts # The context of the library with the catalogue of the app
   services/nasShell.ts          # The conversation with the shell (askNasShell) on the bridge of the library
   services/devices.ts           # The requests about the devices
@@ -28,14 +30,11 @@ src/
 ## How it talks to the launcher
 
 All data goes through `askNasShell(type, payload)`: a message to the shell with a `requestId`, to
-which the shell answers with `<type>-result`. The requests are `access-settings`,
-`save-access-settings`, `access-rules`, `add-access-rule`, `remove-access-rule`,
-`sign-in-policy`, `save-sign-in-policy` and `refused-sign-ins`, and for the devices `mtls-state`,
-`save-mtls`, `devices`, `add-device`, `update-device`, `renew-device`, `revoke-device` and
-`remove-device`. Those carrying the password of the account wait up to 30 seconds: the shell
-checks it with the gateway, which then creates key and certificate file. The launcher accepts
-them only from the frame of `nas-security-center` (`src/api/access.ts` and
-`src/api/securityDevices.ts` in the launcher), checks them again and uses the same API as the
+which the shell answers with `<type>-result`. The requests are listed in [APPS.md](APPS.md). Those
+carrying the password of the account wait up to 30 seconds: the shell checks it with the gateway,
+which then creates key and certificate file. The launcher accepts them only from the frame of
+`nas-security-center` (`access.ts`, `securityDevices.ts`, `securityCertificates.ts`, `antivirus.ts`
+and `cipher.ts` in `src/api/` of the launcher), checks them again and uses the same API as the
 console. The `payload` travels as plain data: a reactive Vue object does not pass through
 `postMessage`. `openHttps()` of the bridge (message `open-https`) asks the launcher to load itself
 again over HTTPS: the frame guard forbids the app to navigate the console.
@@ -136,9 +135,6 @@ reach the notifications of the launcher at the next start, without duplicates wh
 starts again.
 
 `pnpm run test:coverage` enforces 80% of lines, functions, branches and statements for every
-frontend file. In the `nas-launcher` repository, `pnpm run coverage:antivirus` also measures the
-Rust controller, orchestration, scheduler, types and executor and enforces 80% of lines and
-functions per file; the reports are in `backend/coverage/antivirus-{lcov.info,summary.json}`. The
-tests of the executor use isolated directories and fake processes that follow the ClamAV
-contract: they install no package, drive no real service and do not replace a test on Debian with
-ClamAV.
+frontend file. The Rust side of the antivirus is tested in the `nas-launcher` repository. The tests
+of the executor use isolated directories and fake processes that follow the ClamAV contract: they
+install no package, drive no real service and do not replace a test on Debian with ClamAV.
