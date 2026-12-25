@@ -71,6 +71,8 @@ describe('the SSH section', () => {
     expect(document.querySelector('dialog')).toBeNull();
     expect(byTestId('ssh_state')?.textContent).toContain('Attivo');
     expect(byTestId('ssh_command')?.textContent).toBe(`ssh valerio@${window.location.hostname}`);
+    expect(byTestId('ssh_address_note')?.textContent).toContain('indirizzo IP interno');
+    expect(byTestId('ssh_address_note')?.textContent).toContain('indirizzi ammessi');
     expect(byTestId('ssh_warning')?.textContent).toContain('gestione completa del sistema');
     wrapper.unmount();
   });

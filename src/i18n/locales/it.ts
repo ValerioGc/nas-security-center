@@ -71,6 +71,10 @@ export const it = {
     port: 'Porta',
     portValue: 'TCP 22',
     command: 'Comando per il collegamento',
+    addressNote:
+      'Sono validi sia l’indirizzo IP interno del NAS, ad esempio 192.168.1.12, sia il suo nome nella rete locale, ad esempio nas.local. I collegamenti da Internet non sono accettati.',
+    addressRules:
+      'Se sono presenti indirizzi ammessi nella sezione Accesso, il computer da collegare deve essere incluso.',
     commandNote:
       'La password richiesta è quella dell’utente su Debian, non quella dell’account del NAS.',
     warning:

@@ -170,6 +170,9 @@ watch(status, () => {
         <template v-if="status.enabled && status.admin">
           <p class="ssh_label">{{ t.ssh.command }}</p>
           <code class="ssh_command" data-testid="ssh_command">ssh {{ target }}</code>
+          <p class="muted" data-testid="ssh_address_note">
+            {{ t.ssh.addressNote }} {{ t.ssh.addressRules }}
+          </p>
           <p v-if="!status.keysOnly" class="muted">{{ t.ssh.commandNote }}</p>
           <p class="alert alert_warning" role="note" data-testid="ssh_warning">
             {{ status.keysOnly ? t.ssh.warningKeys : t.ssh.warning }}

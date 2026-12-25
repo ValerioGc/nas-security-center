@@ -73,6 +73,10 @@ export const en: typeof it = {
     port: 'Port',
     portValue: 'TCP 22',
     command: 'Connection command',
+    addressNote:
+      'Both the internal IP address of the NAS, for example 192.168.1.12, and its name on the local network, for example nas.local, are valid. Connections from the Internet are not accepted.',
+    addressRules:
+      'If the Access section contains allowed addresses, the computer to connect has to be included.',
     commandNote: 'The password requested is the one of the Debian user, not of the NAS account.',
     warning:
       'With SSH on, the password of the user gives full control of the system. Turning the access off at the end of the work is recommended.',
