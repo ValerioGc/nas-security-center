@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.6]
+
+### Added
+
+- Add antivirus signature update functionality and improve UI feedback.
+
 ## [0.9.5]
 
 ### Added
