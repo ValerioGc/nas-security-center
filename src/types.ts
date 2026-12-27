@@ -189,10 +189,22 @@ export interface AntivirusReport {
   error: string | null;
 }
 
+export interface AntivirusStep {
+  kind: 'download' | 'unpack' | 'configure' | 'signatures' | 'verify' | 'settings';
+  /** The package, the signature database or the file being downloaded out of the total */
+  name: string | null;
+}
+
 export interface AntivirusStatus {
   settings: AntivirusSettings;
   installed: boolean;
-  operation: { phase: string; progress: number | null; error: string | null };
+  operation: {
+    phase: string;
+    progress: number | null;
+    error: string | null;
+    /** What is being done now, missing from a launcher that does not say it. */
+    step?: AntivirusStep | null;
+  };
   report: AntivirusReport;
   /** When the signatures were built, missing from a launcher that does not say it. */
   definitions_at?: number | null;

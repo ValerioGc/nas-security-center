@@ -93,8 +93,9 @@ password.
 
 The UI stays a client of the shell: `useAntivirus` polls `antivirus-status` and forwards
 `antivirus-enable`, `antivirus-settings`, `antivirus-scan` (with `skipUnchanged` for the custom
-scan, when its box is ticked), `antivirus-quarantine`, `antivirus-restore`, `antivirus-delete` and
-`antivirus-forget` (from the "Files already checked" card of the Scans tab). The actions answer
+scan, when its box is ticked), `antivirus-quarantine`, `antivirus-restore`, `antivirus-delete`,
+`antivirus-forget` (from the "Files already checked" card of the Scans tab) and `antivirus-update`
+(from the General tab, only when the launcher answers with `operation.step`). The actions answer
 at once that they were taken in charge; the state is read again every two seconds and the polling
 stops when the page closes. `AntivirusSettingsModal` edits a copy and saves it explicitly; the
 General tab emits `toggle`, which the page forwards as `antivirus-enable`, closing the window to

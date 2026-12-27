@@ -116,6 +116,48 @@ it('shows actual install progress and locks actions while work is running', asyn
   expect(wrapper.find('[data-testid="antivirus_scans"]').exists()).toBe(true);
 });
 
+it('says what the activation is doing up to the end', async () => {
+  state.operation = {
+    phase: 'installing',
+    progress: 12,
+    error: null,
+    step: { kind: 'download', name: '3/12' },
+  };
+  const wrapper = await page();
+  const expected = [
+    ['installing', { kind: 'configure', name: 'clamav' }, 'Configurazione di clamav'],
+    ['updating', { kind: 'signatures', name: 'daily' }, 'Download delle firme daily'],
+    ['updating', { kind: 'settings', name: null }, 'Applicazione delle impostazioni'],
+    ['installing', { kind: 'download', name: null }, 'Download dei pacchetti'],
+  ] as const;
+  expect(wrapper.get('.operation_detail').text()).toBe('Download dei pacchetti 3/12');
+  for (const [phase, step, text] of expected) {
+    state.operation = { phase, progress: 70, error: null, step };
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(wrapper.get('.operation_detail').text()).toBe(text);
+    expect(wrapper.get('.operation_percent').text()).toBe('70%');
+    expect(wrapper.find('[data-testid="antivirus_preparing"]').exists()).toBe(false);
+  }
+});
+
+it('updates the signatures from the general settings, where the launcher can', async () => {
+  state = antivirusStatus(true);
+  const button = '[data-testid="antivirus_update_signatures"]';
+  const wrapper = await page();
+  await wrapper.get('[data-testid="antivirus_settings"]').trigger('click');
+  await wrapper.get('[data-tab="general"]').trigger('click');
+  expect(wrapper.find(button).exists()).toBe(false);
+
+  state.definitions_at = Date.now();
+  state.operation.step = null;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(wrapper.get('[data-testid="antivirus_general"]').text()).toContain('Firme antivirus del');
+  await wrapper.get(button).trigger('click');
+  await flushPromises();
+  expect(askNasShell).toHaveBeenCalledWith('antivirus-update', undefined);
+  expect(wrapper.find('dialog').exists()).toBe(false);
+});
+
 it('runs every scan type and uses custom defaults or the Explorer picker', async () => {
   state = antivirusStatus(true);
   state.settings.custom.paths = ['/srv/storage'];

@@ -109,11 +109,12 @@ async function openInShell(page: Page, firstDevice = false) {
     'antivirus-status': () => state.antivirus,
     'antivirus-enable': ({ enabled }) => {
       if (!enabled) { state.antivirus.settings.enabled = false; return null; }
-      state.antivirus.operation = { phase: 'installing', progress: 25, error: null };
+      state.antivirus.operation = { phase: 'installing', progress: 25, error: null, step: { kind: 'unpack', name: 'clamav' } };
       setTimeout(() => {
         state.antivirus.settings.enabled = true;
         state.antivirus.installed = true;
-        state.antivirus.operation = { phase: '', progress: null, error: null };
+        state.antivirus.definitions_at = Date.now();
+        state.antivirus.operation = { phase: '', progress: null, error: null, step: null };
       }, 2500);
       return null;
     },
@@ -132,6 +133,10 @@ async function openInShell(page: Page, firstDevice = false) {
       return null;
     },
     'antivirus-forget': () => null,
+    'antivirus-update': () => {
+      state.antivirus.operation = { phase: 'refreshing', progress: 40, error: null, step: { kind: 'signatures', name: 'main' } };
+      return null;
+    },
     'cipher-status': () => state.cipher,
     'cipher-install': () => {
       state.cipher.operation = { phase: 'installing', error: null };
@@ -517,6 +522,7 @@ test('antivirus installs on request, scans files and saves periodic jobs in tabb
   await app.getByRole('dialog').getByTestId('antivirus_enable').click();
   await expect(app.getByRole('dialog')).toHaveCount(0);
   await expect(app.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+  await expect(app.getByText('Estrazione di clamav')).toBeVisible();
   await page.screenshot({ path: '/tmp/nas-antivirus-progress.png' });
   await expect(app.getByTestId('antivirus_scans')).toBeVisible();
   await app.getByTestId('antivirus_kind_file').click();
@@ -658,4 +664,23 @@ test('a custom scan skips the unchanged files when asked, and the settings forge
   await dialog.getByTestId('antivirus_forget').click();
   await expect(dialog).toHaveCount(0);
   expect(await asked(page)).toContainEqual(['antivirus-forget', undefined]);
+});
+
+test('the antivirus signatures are updated from the general settings', async ({ page }) => {
+  const app = await openInShell(page);
+  await app.getByTestId('section_antivirus').click();
+  await app.getByTestId('antivirus_open_settings').click();
+  await app.getByTestId('antivirus_enable').click();
+  await expect(app.getByTestId('antivirus_scans')).toBeVisible();
+
+  await app.getByTestId('antivirus_settings').click();
+  const dialog = app.getByRole('dialog');
+  await dialog.getByRole('tab', { name: 'Generale' }).click();
+  await expect(dialog.getByTestId('antivirus_general')).toContainText('Firme antivirus del');
+  await page.screenshot({ path: '/tmp/nas-antivirus-signatures.png' });
+  await dialog.getByRole('button', { name: 'Aggiorna firme' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(app.getByText('Aggiornamento delle firme in corso')).toBeVisible();
+  await expect(app.getByText('Download delle firme main')).toBeVisible();
+  expect(await asked(page)).toContainEqual(['antivirus-update', undefined]);
 });

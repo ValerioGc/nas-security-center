@@ -72,5 +72,6 @@ export function useAntivirus() {
     restore: (id: string) => action('antivirus-restore', { id }),
     remove: (id: string) => action('antivirus-delete', { id }),
     forget: () => action('antivirus-forget', undefined),
+    updateSignatures: () => action('antivirus-update', undefined),
   };
 }

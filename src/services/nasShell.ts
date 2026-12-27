@@ -11,6 +11,7 @@ export type ShellRequest =
   | 'antivirus-restore'
   | 'antivirus-delete'
   | 'antivirus-forget'
+  | 'antivirus-update'
   | 'cipher-status'
   | 'cipher-install'
   | 'cipher-enable'

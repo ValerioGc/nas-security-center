@@ -12,11 +12,18 @@ import ScanOptionsForm from '@/components/antivirus/ScanOptionsForm.vue';
 
 const { t } = useI18n();
 
-const props = defineProps<{ settings: AntivirusSettings; busy: boolean }>();
+const props = defineProps<{
+  settings: AntivirusSettings;
+  busy: boolean;
+  signatures?: { outdated: boolean; text: string } | null;
+  /** Whether the launcher can update the signatures on request */
+  updatable?: boolean;
+}>();
 const emit = defineEmits<{
   save: [settings: AntivirusSettings];
   toggle: [enabled: boolean];
   forget: [];
+  updateSignatures: [];
 }>();
 
 const open = defineModel<boolean>({ required: true });
@@ -178,6 +185,28 @@ function keyboard(event: KeyboardEvent) {
               {{ settings.enabled ? t.antivirus.enabledNote : t.antivirus.disabledNote }}
             </p>
           </div>
+
+          <section
+            v-if="settings.enabled && updatable"
+            class="settings_group"
+            :aria-label="t.antivirus.signaturesTitle"
+          >
+            <header class="settings_group_heading">
+              <h3>{{ t.antivirus.signaturesTitle }}</h3>
+              <p v-if="signatures" :class="signatures.outdated ? 'alert alert_warning' : 'muted'">
+                {{ signatures.text }}
+              </p>
+            </header>
+            <button
+              type="button"
+              class="action_button"
+              :disabled="busy"
+              data-testid="antivirus_update_signatures"
+              @click="emit('updateSignatures')"
+            >
+              {{ t.antivirus.updateSignatures }}
+            </button>
+          </section>
 
           <button
             v-if="!settings.enabled"

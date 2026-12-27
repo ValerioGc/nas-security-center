@@ -19,8 +19,20 @@ import ScanKindPicker from '@/components/antivirus/ScanKindPicker.vue';
 import { formatMoment } from '@/utils/formatMoment';
 
 const { t } = useI18n();
-const { status, error, busy, enable, scan, save, quarantine, restore, remove, forget, load } =
-  useAntivirus();
+const {
+  status,
+  error,
+  busy,
+  enable,
+  scan,
+  save,
+  quarantine,
+  restore,
+  remove,
+  forget,
+  updateSignatures,
+  load,
+} = useAntivirus();
 
 const settingsOpen = ref(false);
 
@@ -28,12 +40,28 @@ const activating = computed(() =>
   ['installing', 'updating', 'resuming'].includes(status.value?.operation.phase ?? ''),
 );
 
-const preparing = computed(
-  () =>
+const preparing = computed(() => {
+  const { phase, progress } = status.value?.operation ?? {};
+  return (
     activating.value &&
-    (status.value?.operation.phase !== 'installing' ||
-      (status.value?.operation.progress ?? 0) >= 100),
-);
+    (phase === 'installing' ? (progress ?? 0) >= 100 : typeof progress !== 'number')
+  );
+});
+
+const detail = computed(() => {
+  if (!status.value) {
+    return undefined;
+  }
+  const { operation, report } = status.value;
+  if (operation.phase === 'scanning') {
+    const total = report.planned ? ` / ${report.planned}` : '';
+    return `${t.value.antivirus.scanned}: ${report.scanned}${total}`;
+  }
+  const { step } = operation;
+  return step
+    ? t.value.antivirus.steps[step.kind]?.replace('{name}', step.name ?? '').trimEnd()
+    : undefined;
+});
 
 const picking = ref(false);
 
@@ -80,6 +108,12 @@ async function saveSettings(settings: AntivirusSettings) {
 
 async function forgetScanned() {
   if (await forget()) {
+    settingsOpen.value = false;
+  }
+}
+
+async function refreshSignatures() {
+  if (await updateSignatures()) {
     settingsOpen.value = false;
   }
 }
@@ -169,13 +203,7 @@ async function confirmed() {
         :label="t.antivirus.progress"
         :phase="phaseLabel(status.operation.phase)"
         :progress="status.operation.progress"
-        :detail="
-          status.operation.phase === 'scanning'
-            ? `${t.antivirus.scanned}: ${status.report.scanned}${
-                status.report.planned ? ` / ${status.report.planned}` : ''
-              }`
-            : undefined
-        "
+        :detail="detail"
       />
       <EmptyState
         v-if="preparing"
@@ -355,9 +383,12 @@ async function confirmed() {
         v-model="settingsOpen"
         :settings="status.settings"
         :busy="busy"
+        :signatures="signatures"
+        :updatable="status.operation.step !== undefined"
         @save="saveSettings"
         @toggle="toggle"
         @forget="forgetScanned"
+        @update-signatures="refreshSignatures"
       />
     </template>
 
