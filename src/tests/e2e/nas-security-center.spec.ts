@@ -15,6 +15,7 @@ async function openInShell(page: Page, firstDevice = false) {
       admin: 'valerio', keys: 0, problem: null },
     policy: { enabled: true, attempts: 5, lockMinutes: 1 },
     rules: [],
+    restriction: { enabled: true, pending: false },
     refused: [
       { id: '9', at: Date.UTC(2026, 9, 2, 8, 15), from: '192.168.1.66', field: 'password' },
     ],
@@ -116,8 +117,11 @@ async function openInShell(page: Page, firstDevice = false) {
     'save-discovery-settings': (payload) => (state.discovery = payload),
     'discovery-status': () => ({ port: 39877, listening: true, applied: true }),
     'access-rules': () => state.rules,
+    'access-restriction': () => state.restriction,
+    'save-access-restriction': ({ enabled }) => (state.restriction = { enabled, pending: true }),
     'add-access-rule': (payload) => {
       if (!/^[0-9.:/a-f]+$/.test(payload.value)) throw new Error('invalid IP address');
+      state.restriction.pending = true;
       state.rules.push({ ...payload, id: String(next++), createdAt: Date.UTC(2026, 9, 2) });
       return state.rules;
     },
@@ -267,6 +271,15 @@ test('an allowed address is added, refused when malformed, and removed', async (
   );
   await expect(app.getByTestId('access_rule_form')).toHaveCount(0);
   await expect(app.getByTestId('access_rules')).toContainText('Rete di prova');
+  await expect(app.getByTestId('access_rules_pending')).toContainText('prossimo riavvio');
+
+  await expect(app.getByTestId('access_rules_enabled')).toBeChecked();
+  await app.getByTestId('access_rules_enabled_switch').click();
+  await expect(app.getByTestId('access_rules_note')).toContainText('da qualsiasi indirizzo');
+  await expect(app.getByTestId('access_rules')).toContainText('Rete di prova');
+  await expect
+    .poll(() => asked(page))
+    .toContainEqual(['save-access-restriction', { enabled: false }]);
 
   await app.getByTestId('access_rule_open').click();
   await app.getByTestId('access_rule_value').fill('non-un-indirizzo');

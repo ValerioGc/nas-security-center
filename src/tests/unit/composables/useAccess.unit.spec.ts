@@ -50,7 +50,7 @@ describe('the access of the NAS', () => {
     expect(access.discovery.value).toEqual({ enabled: false });
     expect(access.changed.value).toBe(false);
     await access.save();
-    expect(askNasShell).toHaveBeenCalledTimes(5);
+    expect(askNasShell).toHaveBeenCalledTimes(6);
   });
 
   it('reads the discovery status beside the setting, and goes on without it', async () => {
@@ -172,6 +172,34 @@ describe('the access of the NAS', () => {
     lock.policy.value!.enabled = false;
     await lock.save();
     expect(lock.error.value).toBe('down');
+  });
+
+  it('turns the rules on and off, and reads the state again when refused', async () => {
+    const saved = { enabled: false, pending: true };
+    answering({ ...DEFAULTS, 'save-access-restriction': saved });
+    const access = useAccess();
+    await access.saveRestriction(false);
+    expect(askNasShell).toHaveBeenCalledWith('save-access-restriction', { enabled: false });
+    expect(access.restriction.value).toEqual(saved);
+
+    const kept = { enabled: true, pending: false };
+    answering({
+      ...DEFAULTS,
+      'save-access-restriction': new Error('refused'),
+      'access-restriction': kept,
+    });
+    await access.saveRestriction(false);
+    expect(access.restriction.value).toEqual(kept);
+    expect(access.ruleError.value).toBe('refused');
+    expect(access.ruleBusy.value).toBe(false);
+  });
+
+  it('goes on without the switch when the launcher does not know it', async () => {
+    answering({ ...DEFAULTS, 'access-restriction': new Error('unknown request') });
+    const access = useAccess();
+    await access.load();
+    expect(access.restriction.value).toBeNull();
+    expect(access.error.value).toBe('');
   });
 
   it('adds and removes a rule at once, and keeps the reason of a refusal', async () => {

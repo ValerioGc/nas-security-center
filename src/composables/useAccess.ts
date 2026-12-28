@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { askNasShell } from '@/services/nasShell';
 import type {
+  AccessRestriction,
   AccessRule,
   AccessSettings,
   DiscoverySettings,
@@ -30,6 +31,7 @@ export function useAccess() {
   const discovery = ref<DiscoverySettings | null>(null);
   const discoveryStatus = ref<DiscoveryStatus | null>(null);
   const rules = ref<AccessRule[]>([]);
+  const restriction = ref<AccessRestriction | null>(null);
   const stored = ref('');
   const storedPolicy = ref('');
 
@@ -99,6 +101,15 @@ export function useAccess() {
     }
   }
 
+  /** Missing on a launcher that applies the rules without a switch. */
+  async function loadRestriction() {
+    try {
+      restriction.value = await askNasShell<AccessRestriction>('access-restriction');
+    } catch {
+      restriction.value = null;
+    }
+  }
+
   async function load() {
     loading.value = true;
     error.value = '';
@@ -108,6 +119,7 @@ export function useAccess() {
         askNasShell<AccessRule[]>('access-rules'),
         loadPolicy(),
         loadDiscovery(),
+        loadRestriction(),
       ]);
       keepSettings(current);
       rules.value = listed;
@@ -180,6 +192,7 @@ export function useAccess() {
     ruleError.value = '';
     try {
       rules.value = await run();
+      await loadRestriction();
       return true;
     } catch (cause) {
       ruleError.value = reason(cause);
@@ -195,12 +208,29 @@ export function useAccess() {
   const removeRule = (rule: AccessRule) =>
     changeRules(() => askNasShell<AccessRule[]>('remove-access-rule', { id: rule.id }));
 
+  /** Turns every rule on or off and reads the state again when the launcher refuses. */
+  async function saveRestriction(enabled: boolean) {
+    ruleBusy.value = true;
+    ruleError.value = '';
+    try {
+      restriction.value = await askNasShell<AccessRestriction>('save-access-restriction', {
+        enabled,
+      });
+    } catch (cause) {
+      ruleError.value = reason(cause);
+      await loadRestriction();
+    } finally {
+      ruleBusy.value = false;
+    }
+  }
+
   return {
     settings,
     policy,
     discovery,
     discoveryStatus,
     rules,
+    restriction,
     loading,
     error,
     policyUnavailable,
@@ -215,5 +245,6 @@ export function useAccess() {
     saveDiscovery,
     addRule,
     removeRule,
+    saveRestriction,
   };
 }

@@ -32,6 +32,8 @@ export type ShellRequest =
   | 'access-rules'
   | 'add-access-rule'
   | 'remove-access-rule'
+  | 'access-restriction'
+  | 'save-access-restriction'
   | 'sign-in-policy'
   | 'save-sign-in-policy'
   | 'refused-sign-ins'

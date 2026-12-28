@@ -16,6 +16,7 @@ const {
   discovery,
   discoveryStatus,
   rules,
+  restriction,
   loading,
   error,
   policyUnavailable,
@@ -28,6 +29,7 @@ const {
   saveDiscovery,
   addRule,
   removeRule,
+  saveRestriction,
 } = useAccess();
 
 async function add(rule: NewAccessRule, done: (added: boolean) => void) {
@@ -131,10 +133,12 @@ onMounted(load);
     <AllowedAddresses
       v-if="settings"
       :rules="rules"
+      :restriction="restriction"
       :busy="ruleBusy"
       :error="ruleError"
       @add="add"
       @remove="remove"
+      @restrict="saveRestriction"
     />
   </section>
 </template>

@@ -4,7 +4,9 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import type { MtlsState } from '@/types';
 import { failureMessage } from '@/utils/failureMessage';
-import { NasSwitch } from '@valeriogc/nas-base-app';
+import { NasIcon, NasSwitch } from '@valeriogc/nas-base-app';
+
+import warningIcon from '@/assets/icons/warning.svg?url';
 
 import CommonModal from '@/components/common/CommonModal.vue';
 import PasswordConfirm from '@/components/devices/PasswordConfirm.vue';
@@ -75,8 +77,9 @@ async function confirm(password: string) {
       @update:model-value="ask"
     />
     <p class="muted">{{ state.available ? t.mtlsNote : t.mtlsUnavailable }}</p>
-    <p v-if="setup" class="muted" role="status" data-testid="mtls_setup">
-      {{ t.mtlsSetup }}
+    <p v-if="setup" class="alert alert_warning" role="alert" data-testid="mtls_setup">
+      <NasIcon :svg="warningIcon" />
+      <span class="alert_message">{{ t.mtlsSetup }}</span>
     </p>
 
     <CommonModal v-if="asking" v-model="asking" :title="title">

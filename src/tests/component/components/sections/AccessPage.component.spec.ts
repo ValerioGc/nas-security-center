@@ -168,4 +168,16 @@ describe('the access section', () => {
     expect(askNasShell).toHaveBeenCalledWith('remove-access-rule', { id: '1' });
     expect(wrapper.text()).toContain('Nessuna regola di accesso configurata.');
   });
+
+  it('turns the allowed addresses off through the launcher', async () => {
+    answer([laptop]);
+    answers['access-restriction'] = { enabled: true, pending: false };
+    answers['save-access-restriction'] = { enabled: false, pending: true };
+    const wrapper = await opened();
+
+    await wrapper.get('[data-testid="access_rules_enabled"]').setValue(false);
+    await flushPromises();
+    expect(askNasShell).toHaveBeenCalledWith('save-access-restriction', { enabled: false });
+    expect(wrapper.find('[data-testid="access_rules_pending"]').exists()).toBe(true);
+  });
 });

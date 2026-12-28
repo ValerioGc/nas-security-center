@@ -6,8 +6,9 @@ NAS and how.
 - **Access**: notification of refused sign-ins, blocking of the address after failed attempts,
   discovery on the network by NAS Finder (UDP 39877, off after the wizard, with the port, the
   responder and the firewall read from the launcher) and allowed addresses
-  (single or CIDR ranges). The rules apply to the whole NAS: the launcher applies them, even with
-  the app closed, and the blocking of attempts belongs to the gateway.
+  (single or CIDR ranges) with a switch for all of them. The rules apply to the whole NAS: the
+  launcher applies them, even with the app closed, and a change takes effect at the next restart of
+  the NAS. The blocking of attempts belongs to the gateway.
 - **SSH access**: opens and closes SSH for the user who installed the NAS, only from the local
   network. It is off after the wizard, stays as chosen after a restart and asks for the password of
   the account when it is turned on. The page shows the real state, the command to connect and the

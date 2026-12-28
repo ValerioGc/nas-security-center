@@ -1,17 +1,19 @@
 <script setup lang="ts">
 
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import { formatMoment } from '@/utils/formatMoment';
-import type { AccessRule, AccessRuleKind, NewAccessRule } from '@/types';
+import type { AccessRestriction, AccessRule, AccessRuleKind, NewAccessRule } from '@/types';
 
-import { NasIcon } from '@valeriogc/nas-base-app';
+import { NasIcon, NasSwitch } from '@valeriogc/nas-base-app';
 
 import addIcon from '@/assets/icons/add.svg?url';
 import deleteIcon from '@/assets/icons/delete.svg?url';
 
 interface Props {
   rules: AccessRule[];
+  /** `null` when the launcher has no switch for the rules. */
+  restriction: AccessRestriction | null;
   busy: boolean;
   error: string;
 }
@@ -21,6 +23,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   add: [rule: NewAccessRule, done: (added: boolean) => void];
   remove: [rule: AccessRule];
+  restrict: [enabled: boolean];
 }>();
 
 const KINDS: AccessRuleKind[] = ['ip', 'range'];
@@ -31,6 +34,11 @@ const kind = ref<AccessRuleKind>('ip');
 const value = ref('');
 const label = ref('');
 const valueField = ref<HTMLInputElement | null>(null);
+
+const restricted = computed(() => props.rules.length > 0 && (props.restriction?.enabled ?? true));
+const shown = ref(restricted.value);
+
+watch([restricted, () => props.restriction], ([on]) => (shown.value = on));
 
 async function open() {
   adding.value = true;
@@ -74,9 +82,20 @@ function submit() {
       </button>
     </div>
 
+    <NasSwitch
+      v-if="restriction"
+      v-model="shown"
+      :label="t.allowedAddressesEnabled"
+      :disabled="busy || !rules.length"
+      testid="access_rules_enabled"
+      @update:model-value="emit('restrict', $event)"
+    />
     <p class="muted" data-testid="access_rules_note">
-      {{ rules.length ? t.allowedAddressesOn : t.allowedAddressesOff }}
+      {{ restricted ? t.allowedAddressesOn : t.allowedAddressesOff }}
     </p>
+    <output v-if="restriction?.pending" class="alert alert_info" data-testid="access_rules_pending">
+      {{ t.allowedAddressesPending }}
+    </output>
 
     <form
       v-if="adding"

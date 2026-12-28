@@ -124,10 +124,10 @@ export const it = {
     },
   },
   allowedAddresses: 'Indirizzi ammessi',
-  allowedAddressesOn:
-    'Accesso al NAS consentito solo agli indirizzi e alle reti elencati. Le connessioni già aperte restano attive.',
-  allowedAddressesOff:
-    'Senza regole il NAS è raggiungibile da qualsiasi indirizzo. La prima regola attiva il filtro.',
+  allowedAddressesOn: 'Accesso al NAS consentito solo agli indirizzi e alle reti elencati.',
+  allowedAddressesOff: 'Senza regole attive il NAS è raggiungibile da qualsiasi indirizzo.',
+  allowedAddressesEnabled: 'Limita l’accesso agli indirizzi ammessi',
+  allowedAddressesPending: 'Le modifiche si applicano al prossimo riavvio del NAS.',
   noAllowedAddresses: 'Nessuna regola di accesso configurata.',
   addAddress: 'Aggiungi indirizzo',
   accessRuleKind: 'Tipo',
@@ -191,8 +191,7 @@ export const it = {
   accountPassword: "Password dell'account",
   confirm: 'Conferma',
   done: 'Fine',
-  mtlsSetup:
-    'L’accesso con certificato richiede il certificato del dispositivo importato nel browser e il NAS aperto in HTTPS.',
+  mtlsSetup: 'Il browser in uso non ha presentato il certificato di un dispositivo registrato.',
   mtlsTitle: 'Accesso solo con certificato',
   mtlsNote:
     'Il NAS risponde solo ai browser con il certificato di un dispositivo registrato. L’attivazione richiede un dispositivo aggiunto, il suo file .p12 importato nel browser e il NAS aperto in HTTPS.',

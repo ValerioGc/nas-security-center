@@ -91,6 +91,12 @@ export interface AccessRule {
   createdAt: number;
 }
 
+/** Whether the rules are enforced. `pending` until the NAS restarts with the saved ones. */
+export interface AccessRestriction {
+  enabled: boolean;
+  pending: boolean;
+}
+
 export type NewAccessRule = Pick<AccessRule, 'kind' | 'value' | 'label'>;
 
 /** Lockout after failed sign-ins, enforced by the gateway. */

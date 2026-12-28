@@ -96,7 +96,8 @@ it('stays off and says what is missing in a browser without a certificate', asyn
   await input.setValue(true);
   await flushPromises();
   expect(input.element.checked).toBe(false);
-  expect(wrapper.find('[data-testid="mtls_setup"]').exists()).toBe(true);
+  expect(wrapper.get('[data-testid="mtls_setup"]').classes()).toContain('alert_warning');
+  expect(wrapper.get('[data-testid="mtls_setup"]').attributes('role')).toBe('alert');
   expect(document.querySelector('dialog')).toBeNull();
   expect(save).not.toHaveBeenCalled();
   wrapper.unmount();

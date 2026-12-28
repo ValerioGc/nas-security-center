@@ -123,10 +123,10 @@ export const en: typeof it = {
     },
   },
   allowedAddresses: 'Allowed addresses',
-  allowedAddressesOn:
-    'NAS access allowed only to the listed addresses and networks. Open connections stay active.',
-  allowedAddressesOff:
-    'Without rules the NAS can be reached from any address. The first rule turns the filter on.',
+  allowedAddressesOn: 'NAS access allowed only to the listed addresses and networks.',
+  allowedAddressesOff: 'Without active rules the NAS can be reached from any address.',
+  allowedAddressesEnabled: 'Limit access to the allowed addresses',
+  allowedAddressesPending: 'Changes apply at the next restart of the NAS.',
   noAllowedAddresses: 'No access rules configured.',
   addAddress: 'Add address',
   accessRuleKind: 'Kind',
@@ -188,8 +188,7 @@ export const en: typeof it = {
   accountPassword: 'Account password',
   confirm: 'Confirm',
   done: 'Done',
-  mtlsSetup:
-    'Certificate access requires the device certificate imported in the browser and the NAS opened over HTTPS.',
+  mtlsSetup: 'This browser did not present the certificate of a registered device.',
   mtlsTitle: 'Access with a certificate only',
   mtlsNote:
     'The NAS answers only browsers with the certificate of a registered device. Turning it on requires an added device, its .p12 file imported into the browser and the NAS opened over HTTPS.',

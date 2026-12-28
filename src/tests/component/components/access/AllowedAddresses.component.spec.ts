@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import AllowedAddresses from '@/components/access/AllowedAddresses.vue';
 import { setLocale } from '@/i18n';
-import type { AccessRule, NewAccessRule } from '@/types';
+import type { AccessRestriction, AccessRule, NewAccessRule } from '@/types';
 
 const laptop: AccessRule = {
   id: '1',
@@ -12,9 +12,12 @@ const laptop: AccessRule = {
   createdAt: 0,
 };
 
-function list(rules: AccessRule[] = [], props: { busy?: boolean; error?: string } = {}) {
+function list(
+  rules: AccessRule[] = [],
+  props: { busy?: boolean; error?: string; restriction?: AccessRestriction | null } = {},
+) {
   return mount(AllowedAddresses, {
-    props: { rules, busy: false, error: '', ...props },
+    props: { rules, restriction: null, busy: false, error: '', ...props },
     attachTo: document.body,
   });
 }
@@ -38,6 +41,44 @@ describe('the allowed addresses', () => {
       'solo agli indirizzi',
     );
     expect(restricted.get('[data-testid="access_rules_row_1"]').text()).toContain('-');
+  });
+
+  it('turns every rule on and off, and says when the change waits for a restart', async () => {
+    const wrapper = list([laptop], { restriction: { enabled: true, pending: false } });
+    const input = wrapper.get<HTMLInputElement>('[data-testid="access_rules_enabled"]');
+    expect(input.element.checked).toBe(true);
+    expect(wrapper.find('[data-testid="access_rules_pending"]').exists()).toBe(false);
+
+    await input.setValue(false);
+    expect(wrapper.emitted('restrict')).toEqual([[false]]);
+
+    await wrapper.setProps({ restriction: { enabled: false, pending: true } });
+    expect(input.element.checked).toBe(false);
+    expect(wrapper.get('[data-testid="access_rules_note"]').text()).toContain(
+      'qualsiasi indirizzo',
+    );
+    expect(wrapper.get('[data-testid="access_rules_pending"]').text()).toContain('riavvio');
+    expect(wrapper.find('[data-testid="access_rules_row_1"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('puts the switch back when refused, and keeps it off without rules', async () => {
+    const wrapper = list([laptop], { restriction: { enabled: true, pending: false } });
+    const input = wrapper.get<HTMLInputElement>('[data-testid="access_rules_enabled"]');
+    await input.setValue(false);
+    await wrapper.setProps({ restriction: { enabled: true, pending: false } });
+    expect(input.element.checked).toBe(true);
+
+    await wrapper.setProps({ rules: [] });
+    expect(input.element.checked).toBe(false);
+    expect(input.element.disabled).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('has no switch on a launcher that does not offer it', () => {
+    const wrapper = list([laptop]);
+    expect(wrapper.find('[data-testid="access_rules_enabled"]').exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('shows the fields only after Add, focuses the value and hides them on cancel', async () => {
