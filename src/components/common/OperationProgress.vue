@@ -16,7 +16,7 @@ const percent = computed(() =>
 </script>
 
 <template>
-  <div class="operation" aria-live="polite" data-testid="antivirus_progress">
+  <div class="operation" aria-live="polite" data-testid="operation_progress">
     <div class="operation_head">
       <span v-if="percent === null" class="operation_spinner" aria-hidden="true"></span>
       <span v-else class="operation_dot" aria-hidden="true"></span>

@@ -60,11 +60,11 @@ it('opens on the section the launcher asks for, and on the access for one it doe
   window.history.replaceState(null, '', '/');
 });
 
-it('opens SSH, the certificates, the antivirus and the encryption from the sidebar', async () => {
+it('opens SSH, the certificates and the encryption from the sidebar', async () => {
   const wrapper = mount(App);
   await flushPromises();
 
-  for (const section of ['ssh', 'certificates', 'antivirus', 'encryption'] as const) {
+  for (const section of ['ssh', 'certificates', 'encryption'] as const) {
     await wrapper.get(`[data-testid="section_${section}"]`).trigger('click');
     await flushPromises();
     expect(wrapper.get('h1').text()).toBe(messages.it.sections[section]);

@@ -10,8 +10,8 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-function panel(state: MtlsState, save = vi.fn(async () => undefined)) {
-  return mount(MtlsPanel, { props: { state, save }, attachTo: document.body });
+function panel(state: MtlsState, save = vi.fn(async () => undefined), hasDevices = true) {
+  return mount(MtlsPanel, { props: { state, save, hasDevices }, attachTo: document.body });
 }
 
 const byTestId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -78,11 +78,24 @@ it('is locked without an authority on the gateway', () => {
   wrapper.unmount();
 });
 
-it('lets certificate setup be selected without enforcing mTLS before the first certificate', async () => {
+it('can be turned on only once a device is there, and always turned off', async () => {
+  const wrapper = panel(mtlsState(), undefined, false);
+  const input = wrapper.get<HTMLInputElement>('[data-testid="mtls_enabled"]');
+  expect(input.element.disabled).toBe(true);
+  await wrapper.setProps({ hasDevices: true });
+  expect(input.element.disabled).toBe(false);
+  await wrapper.setProps({ hasDevices: false, state: mtlsState({ enabled: true }) });
+  expect(input.element.disabled).toBe(false);
+  wrapper.unmount();
+});
+
+it('stays off and says what is missing in a browser without a certificate', async () => {
   const save = vi.fn(async () => undefined);
   const wrapper = panel(mtlsState(), save);
-  await wrapper.get('[data-testid="mtls_enabled"]').setValue(true);
-  expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([true]);
+  const input = wrapper.get<HTMLInputElement>('[data-testid="mtls_enabled"]');
+  await input.setValue(true);
+  await flushPromises();
+  expect(input.element.checked).toBe(false);
   expect(wrapper.find('[data-testid="mtls_setup"]').exists()).toBe(true);
   expect(document.querySelector('dialog')).toBeNull();
   expect(save).not.toHaveBeenCalled();

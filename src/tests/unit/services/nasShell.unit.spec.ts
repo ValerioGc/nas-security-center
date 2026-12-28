@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isReactive, reactive } from 'vue';
-import { askNasShell, pickAntivirusPath } from '@/services/nasShell';
+import { askNasShell } from '@/services/nasShell';
 
 let parent: { postMessage: ReturnType<typeof vi.fn> };
 let originalParent: PropertyDescriptor | undefined;
@@ -97,50 +97,4 @@ describe('the conversation with the shell', () => {
 
     await expect(askNasShell('access-settings')).rejects.toThrow('Launcher unavailable');
   });
-});
-
-it('selects a NAS path through the existing file and folder picker', async () => {
-  const picked = pickAntivirusPath();
-  expect(parent.postMessage.mock.calls.at(-1)?.[0]).toMatchObject({
-    type: 'pick-files',
-    folder: false,
-    multiple: false,
-  });
-  arrive({
-    nas: 1,
-    type: 'pick-files-result',
-    requestId: lastRequest(),
-    files: [{ name: 'a', path: '/Documents/a' }],
-    cancelled: false,
-  });
-  await expect(picked).resolves.toBe('/srv/storage/Documents/a');
-  const cancelled = pickAntivirusPath(true);
-  arrive({
-    nas: 1,
-    type: 'pick-files-result',
-    requestId: lastRequest(),
-    files: [],
-    cancelled: true,
-  });
-  await expect(cancelled).resolves.toBeNull();
-});
-it('rejects picker errors and invalid returned paths', async () => {
-  for (const result of [
-    { files: [], cancelled: false, error: 'provider unavailable' },
-    { files: [{ name: 'etc', path: '/../etc' }], cancelled: false },
-    { files: [{ name: 'relative', path: 'relative' }], cancelled: false },
-  ]) {
-    const picked = pickAntivirusPath();
-    arrive({ nas: 1, type: 'pick-files-result', requestId: lastRequest(), ...result });
-    await expect(picked).rejects.toThrow();
-  }
-  const empty = pickAntivirusPath();
-  arrive({
-    nas: 1,
-    type: 'pick-files-result',
-    requestId: lastRequest(),
-    files: [],
-    cancelled: false,
-  });
-  await expect(empty).resolves.toBeNull();
 });

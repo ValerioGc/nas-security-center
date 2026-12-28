@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import type { MtlsState } from '@/types';
 import { failureMessage } from '@/utils/failureMessage';
@@ -11,13 +11,16 @@ import PasswordConfirm from '@/components/devices/PasswordConfirm.vue';
 
 interface Props {
   state: MtlsState;
+  hasDevices: boolean;
   save: (enabled: boolean, password: string) => Promise<void>;
 }
 
 const props = defineProps<Props>();
 
 const { t } = useI18n();
-const shown = defineModel<boolean>({ default: false });
+const shown = ref(props.state.enabled);
+/** Turning the access on was tried from a browser without a certificate. */
+const setup = ref(false);
 const asking = ref(false);
 const busy = ref(false);
 const error = ref('');
@@ -36,8 +39,11 @@ watch(asking, (open) => {
   }
 });
 
-function ask(enabled: boolean) {
-  if (enabled && !props.state.current) {
+async function ask(enabled: boolean) {
+  setup.value = enabled && !props.state.enabled && !props.state.current;
+  if (setup.value) {
+    await nextTick();
+    shown.value = false;
     return;
   }
 
@@ -64,12 +70,12 @@ async function confirm(password: string) {
     <NasSwitch
       v-model="shown"
       :label="t.mtlsTitle"
-      :disabled="!state.available"
+      :disabled="!state.available || (!hasDevices && !state.enabled)"
       testid="mtls_enabled"
       @update:model-value="ask"
     />
     <p class="muted">{{ state.available ? t.mtlsNote : t.mtlsUnavailable }}</p>
-    <p v-if="shown && !state.enabled && !state.current" class="muted" data-testid="mtls_setup">
+    <p v-if="setup" class="muted" role="status" data-testid="mtls_setup">
       {{ t.mtlsSetup }}
     </p>
 

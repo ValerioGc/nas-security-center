@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { expect, it } from 'vitest';
-import OperationProgress from '@/components/antivirus/OperationProgress.vue';
+import OperationProgress from '@/components/common/OperationProgress.vue';
 
 it('shows how far an operation is, rounded and kept within the bar', async () => {
   const wrapper = mount(OperationProgress, {

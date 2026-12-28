@@ -13,12 +13,11 @@ src/
   components/layout/            # AppSidebar
   components/sections/          # One page for each section of the sidebar
   components/access/            # AllowedAddresses, DiscoveryPanel
-  components/antivirus/         # Settings, choice of the scan and progress
   components/certificates/      # Active certificate, names, custom one, authority and HTTPS port
   components/encryption/        # Activation, passwords, keys and recovery words
   components/modals/            # Details and new device
   components/devices/           # MtlsPanel, DeviceIconPicker, CredentialPanel, PasswordConfirm
-  components/common/            # CommonModal (on NasModal), CollapsibleCard, EmptyState
+  components/common/            # CommonModal (on NasModal), DetailGrid, EmptyState, OperationProgress, StatusBadge
   composables/                  # State and actions, one file for each section
   composables/useNasLauncherContext.ts # The context of the library with the catalogue of the app
   services/nasShell.ts          # The conversation with the shell (askNasShell) on the bridge of the library
@@ -33,8 +32,8 @@ All data goes through `askNasShell(type, payload)`: a message to the shell with 
 which the shell answers with `<type>-result`. The requests are listed in [APPS.md](APPS.md). Those
 carrying the password of the account wait up to 30 seconds: the shell checks it with the gateway,
 which then creates key and certificate file. The launcher accepts them only from the frame of
-`nas-security-center` (`access.ts`, `securityDevices.ts`, `securityCertificates.ts`, `antivirus.ts`
-and `cipher.ts` in `src/api/` of the launcher), checks them again and uses the same API as the
+`nas-security-center` (`access.ts`, `securityDevices.ts`, `securityCertificates.ts` and
+`cipher.ts` in `src/api/` of the launcher), checks them again and uses the same API as the
 console. The `payload` travels as plain data: a reactive Vue object does not pass through
 `postMessage`. `openHttps()` of the bridge (message `open-https`) asks the launcher to load itself
 again over HTTPS: the frame guard forbids the app to navigate the console.
@@ -84,58 +83,8 @@ The E2E tests start Vite on port 1436. `release:merge` creates commit and tag: t
 isolated temporary Git repository.
 
 The Access options are saved when they change, with no Save button. The requests are serialized to
-keep also the changes made during a save. "Add device" follows the mTLS checkbox: before the first
-certificate the selection prepares the configuration, without turning on the check of the gateway
-yet. The actual activation requires HTTPS, a valid certificate and the confirmation of the
-password.
-
-## Antivirus
-
-The UI stays a client of the shell: `useAntivirus` polls `antivirus-status` and forwards
-`antivirus-enable`, `antivirus-settings`, `antivirus-scan` (with `skipUnchanged` for the custom
-scan, when its box is ticked), `antivirus-quarantine`, `antivirus-restore`, `antivirus-delete`,
-`antivirus-forget` (from the "Files already checked" card of the Scans tab) and `antivirus-update`
-(from the General tab, only when the launcher answers with `operation.step`). The actions answer
-at once that they were taken in charge; the state is read again every two seconds and the polling
-stops when the page closes. `AntivirusSettingsModal` edits a copy and saves it explicitly; the
-General tab emits `toggle`, which the page forwards as `antivirus-enable`, closing the window to
-show the progress. `ScanOptionsForm` reuses `NasSwitch` and `NasNumberStepper` of the library for
-every kind, in one card per kind in the Scans tab. `ScanKindPicker` chooses the kind with hidden
-radios in cards, `OperationProgress` draws the operation in progress (`role="progressbar"`, with a
-moving band when the progress is unknown), `EmptyState` the placeholders of loading and of empty
-lists. The e2e tests start with two EICAR files in quarantine, to try their view, restore and
-deletion. The existing picker answers logical paths, converted into absolute paths under
-`/srv/storage`, without downloading the files into the browser.
-
-The launcher keeps the settings in SQLite and starts ClamAV from a dedicated unit. No package is
-added to the manifest of the preinstalled app: they are requested only when it is enabled. The
-full scan starts from `/`; the quick one uses `/home`, `/tmp`, `/var/tmp`, editable in the
-settings. Archives, PUA, the file limit and the exclusions are independent for every kind. The
-exclusions are literal paths, not regular expressions. ClamAV keeps its own scan limits; virtual
-filesystems, internal state and symbolic links are excluded. The UI shows an indeterminate
-progress where the tool gives no percentages.
-
-Schedule and notifications belong to the launcher, so they do not depend on the iframe. A job that
-overlaps an operation is skipped and notified. The quarantine is private to root: a textual result
-is checked again by ClamAV before the file is isolated; the restore keeps the ordinary owner and
-permissions and does not overwrite existing files.
-
-The Schedule tab reads `power-schedule` from the shared protocol of the launcher and reuses the
-weekly computation of the Backup Manager: it forbids saving active jobs during a scheduled
-shutdown and warns about a shutdown or restart within 30 minutes, even across midnight. The rules
-are read again every time the window opens. If they cannot be read, the limit is reported and the
-settings can still be saved. The 30 minutes are a warning window, not an estimate of the length of
-the scan.
-
-`bootScan` and `shutdownScan` each have `enabled`, `kind` and `paths`, are off by default and use
-the options of their kind. The optional unit `nas-os-antivirus-lifecycle.service` runs the scans
-only at the start of the OS or at its shutdown/restart; a restart of the launcher does not
-trigger them. Before the scan at boot the mount helper of the volumes is reused. The scans are
-serialized through flock. The shutdown waits for the scan up to the 24-hour limit; the results
-reach the notifications of the launcher at the next start, without duplicates when the launcher
-starts again.
+keep also the changes made during a save. The mTLS switch is locked until a device
+is there. Its activation requires HTTPS, a valid certificate and the confirmation of the password.
 
 `pnpm run test:coverage` enforces 80% of lines, functions, branches and statements for every
-frontend file. The Rust side of the antivirus is tested in the `nas-launcher` repository. The tests
-of the executor use isolated directories and fake processes that follow the ClamAV contract: they
-install no package, drive no real service and do not replace a test on Debian with ClamAV.
+frontend file.

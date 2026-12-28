@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from '@/i18n';
 import { useDevices } from '@/composables/useDevices';
 import { deviceStatus } from '@/utils/deviceStatus';
@@ -17,14 +17,6 @@ const { devices, mtls, loading, error, load, keep, drop, switchMtls } = useDevic
 
 const chosenId = ref<number | null>(null);
 const adding = ref(false);
-const certificateAccess = ref(false);
-
-watch(
-  () => mtls.value?.enabled,
-  (enabled) => {
-    certificateAccess.value = enabled ?? false;
-  },
-);
 
 const chosen = computed(() => devices.value.find((device) => device.id === chosenId.value) ?? null);
 
@@ -55,7 +47,7 @@ onMounted(load);
       <button
         type="button"
         class="action_button primary"
-        :disabled="!mtls?.available || !certificateAccess"
+        :disabled="!mtls?.available"
         data-testid="device_new"
         @click="adding = true"
       >
@@ -71,7 +63,7 @@ onMounted(load);
 
     <output v-if="loading && !mtls" class="muted">{{ t.loading }}</output>
 
-    <MtlsPanel v-if="mtls" v-model="certificateAccess" :state="mtls" :save="switchMtls" />
+    <MtlsPanel v-if="mtls" :state="mtls" :has-devices="devices.length > 0" :save="switchMtls" />
 
     <p
       v-if="mtls && !devices.length"

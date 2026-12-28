@@ -14,7 +14,7 @@ import KeysPanel from '@/components/encryption/KeysPanel.vue';
 import PasswordPanel from '@/components/encryption/PasswordPanel.vue';
 import RuleKeysPanel from '@/components/encryption/RuleKeysPanel.vue';
 import RecoveryWordsModal from '@/components/encryption/RecoveryWordsModal.vue';
-import OperationProgress from '@/components/antivirus/OperationProgress.vue';
+import OperationProgress from '@/components/common/OperationProgress.vue';
 import CommonModal from '@/components/common/CommonModal.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 

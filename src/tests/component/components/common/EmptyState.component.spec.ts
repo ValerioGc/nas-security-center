@@ -4,7 +4,7 @@ import EmptyState from '@/components/common/EmptyState.vue';
 
 it('says what goes there, with its symbol and its actions', () => {
   const wrapper = mount(EmptyState, {
-    props: { title: 'Empty', text: 'Nothing yet', svg: '/antivirus.svg', testid: 'empty' },
+    props: { title: 'Empty', text: 'Nothing yet', svg: '/encryption.svg', testid: 'empty' },
     slots: { default: '<button>Act</button>' },
   });
   expect(wrapper.get('[data-testid="empty"]').attributes('role')).toBeUndefined();

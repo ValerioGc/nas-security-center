@@ -48,17 +48,12 @@ describe('the devices section', () => {
     wrapper.unmount();
   });
 
-  it('enables adding only while certificate access is selected, including the first device', async () => {
+  it('lets the first device be added and only then the access be turned on', async () => {
     answering({ 'mtls-state': mtlsState(), devices: [] });
     const wrapper = mount(DevicesPage, { attachTo: document.body });
     await flushPromises();
-    expect(wrapper.get('[data-testid="device_new"]').attributes('disabled')).toBeDefined();
-    await wrapper.get('[data-testid="mtls_enabled"]').setValue(true);
     expect(wrapper.get('[data-testid="device_new"]').attributes('disabled')).toBeUndefined();
-    expect(wrapper.get('[data-testid="mtls_setup"]').text()).toContain('certificato');
-    expect(askNasShell).not.toHaveBeenCalledWith('save-mtls', expect.anything());
-    await wrapper.get('[data-testid="mtls_enabled"]').setValue(false);
-    expect(wrapper.get('[data-testid="device_new"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-testid="mtls_enabled"]').attributes('disabled')).toBeDefined();
     wrapper.unmount();
   });
 
@@ -120,7 +115,6 @@ describe('the devices section', () => {
       'add-device': { device: device({ id: 3, name: 'Tablet' }), credential: CREDENTIAL },
     });
 
-    await wrapper.get('[data-testid="mtls_enabled"]').setValue(true);
     await wrapper.get('[data-testid="device_new"]').trigger('click');
     for (const [id, value] of [
       ['device_name', 'Tablet'],

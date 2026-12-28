@@ -4,7 +4,6 @@ import { ref } from 'vue';
 import { useNasLauncherContext } from '@/composables/useNasLauncherContext';
 import type { Section } from '@/types';
 import AppSidebar from '@/components/layout/AppSidebar.vue';
-import AntivirusPage from '@/components/sections/AntivirusPage.vue';
 import AccessPage from '@/components/sections/AccessPage.vue';
 import CertificatesPage from '@/components/sections/CertificatesPage.vue';
 import DevicesPage from '@/components/sections/DevicesPage.vue';
@@ -20,7 +19,6 @@ const SECTIONS: readonly Section[] = [
   'devices',
   'certificates',
   'logs',
-  'antivirus',
   'encryption',
 ];
 
@@ -43,7 +41,6 @@ const section = ref<Section>(requested());
       <SshPage v-else-if="section === 'ssh'" />
       <DevicesPage v-else-if="section === 'devices'" />
       <CertificatesPage v-else-if="section === 'certificates'" />
-      <AntivirusPage v-else-if="section === 'antivirus'" />
       <EncryptionPage v-else-if="section === 'encryption'" />
       <SecurityLogsPage v-else />
     </main>

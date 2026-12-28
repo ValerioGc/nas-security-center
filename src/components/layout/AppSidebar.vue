@@ -4,27 +4,17 @@ import { useI18n } from '@/i18n';
 import type { Section } from '@/types';
 import { NasIcon } from '@valeriogc/nas-base-app';
 import access from '@/assets/icons/access.svg?url';
-import antivirus from '@/assets/icons/antivirus.svg?url';
 import certificates from '@/assets/icons/certificates.svg?url';
 import devices from '@/assets/icons/devices.svg?url';
 import encryption from '@/assets/icons/encryption.svg?url';
 import logs from '@/assets/icons/logs.svg?url';
 import ssh from '@/assets/icons/ssh.svg?url';
 
-const SECTIONS: Section[] = [
-  'access',
-  'ssh',
-  'devices',
-  'antivirus',
-  'encryption',
-  'certificates',
-  'logs',
-];
+const SECTIONS: Section[] = ['access', 'ssh', 'devices', 'encryption', 'certificates', 'logs'];
 const ICONS: Record<Section, string> = {
   access,
   ssh,
   devices,
-  antivirus,
   encryption,
   certificates,
   logs,

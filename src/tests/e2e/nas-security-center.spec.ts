@@ -6,20 +6,7 @@ async function openInShell(page: Page, firstDevice = false) {
       contentType: 'text/html',
       body: `<!doctype html><iframe src="/" title="app" style="width:100%;height:95vh"></iframe>
 <script>
-  const antivirusOptions = () => ({ archives: true, detectPua: false, maxFileMb: 100, paths: [], exclusions: [] });
   const state = {
-    antivirus: {
-      settings: { enabled: false, schedulerEnabled: false,
-      bootScan: { enabled: false, kind: 'quick', paths: [] },
-      shutdownScan: { enabled: false, kind: 'quick', paths: [] }, autoQuarantine: false, full: antivirusOptions(), quick: antivirusOptions(), file: antivirusOptions(), custom: antivirusOptions(), schedules: [] },
-      installed: false,
-      operation: { phase: '', progress: null, error: null },
-      report: { at: 0, kind: null, scanned: 0, found: 0, skipped: 0, planned: 0, detections: [], error: null,
-        quarantine: [{ at: Date.UTC(2026, 9, 10, 9, 30),
-          detection: { id: 'q-eicar', path: '/srv/storage/Documenti/eicar.com', threat: 'Eicar-Test-Signature' } },
-          { at: Date.UTC(2026, 9, 10, 9, 31),
-          detection: { id: 'q-eicar-zip', path: '/srv/storage/Download/eicar.zip', threat: 'Eicar-Test-Signature' } }] },
-    },
     cipher: { available: true, installed: false, version: null, enabled: false, running: false,
       active: false, recovery: null, operation: { phase: '', error: null } },
     settings: { notifyFailures: false },
@@ -105,38 +92,6 @@ async function openInShell(page: Page, firstDevice = false) {
       return state.ssh;
     },
     'disable-ssh': () => Object.assign(state.ssh, { enabled: false }),
-    'power-schedule': () => ({ enabled: false, rules: [] }),
-    'antivirus-status': () => state.antivirus,
-    'antivirus-enable': ({ enabled }) => {
-      if (!enabled) { state.antivirus.settings.enabled = false; return null; }
-      state.antivirus.operation = { phase: 'installing', progress: 25, error: null, step: { kind: 'unpack', name: 'clamav' } };
-      setTimeout(() => {
-        state.antivirus.settings.enabled = true;
-        state.antivirus.installed = true;
-        state.antivirus.definitions_at = Date.now();
-        state.antivirus.operation = { phase: '', progress: null, error: null, step: null };
-      }, 2500);
-      return null;
-    },
-    'antivirus-settings': (settings) => { state.antivirus.settings = settings; return settings; },
-    'antivirus-restore': ({ id }) => {
-      state.antivirus.report.quarantine = state.antivirus.report.quarantine.filter((entry) => entry.detection.id !== id);
-      return null;
-    },
-    'antivirus-delete': ({ id }) => {
-      state.antivirus.report.quarantine = state.antivirus.report.quarantine.filter((entry) => entry.detection.id !== id);
-      return null;
-    },
-    'antivirus-scan': ({ kind, skipUnchanged }) => {
-      const skipped = kind === 'quick' || skipUnchanged ? 30 : 0;
-      state.antivirus.report = { ...state.antivirus.report, at: Date.now(), kind, scanned: 12, found: 0, skipped, planned: skipped ? 12 : 0, error: null };
-      return null;
-    },
-    'antivirus-forget': () => null,
-    'antivirus-update': () => {
-      state.antivirus.operation = { phase: 'refreshing', progress: 40, error: null, step: { kind: 'signatures', name: 'main' } };
-      return null;
-    },
     'cipher-status': () => state.cipher,
     'cipher-install': () => {
       state.cipher.operation = { phase: 'installing', error: null };
@@ -367,10 +322,6 @@ test('a device is added with its certificate, renewed, revoked and removed', asy
   const app = await openInShell(page);
 
   await app.getByTestId('section_devices').click();
-  await expect(app.getByTestId('device_new')).toBeDisabled();
-  await app.getByTestId('mtls_enabled_switch').click();
-  await app.getByTestId('password_confirm_input').fill('segreta');
-  await app.getByTestId('password_confirm_submit').click();
   await app.getByTestId('device_new').click();
   await app.getByTestId('device_name').fill('Proiettore sala');
   await app.getByTestId('device_icon_projector').click();
@@ -402,21 +353,16 @@ test('a device is added with its certificate, renewed, revoked and removed', asy
   expect(await asked(page)).toContainEqual(['revoke-device', { id: 2 }]);
 });
 
-test('the first certificate can be issued only after selecting certificate access', async ({
-  page,
-}) => {
+test('certificate access can be turned on only after adding a device', async ({ page }) => {
   const app = await openInShell(page, true);
   await app.getByTestId('section_devices').click();
-  await expect(app.getByTestId('device_new')).toBeDisabled();
-  await app.getByTestId('mtls_enabled_switch').click();
-  await expect(app.getByTestId('device_new')).toBeEnabled();
-  await expect(app.getByTestId('mtls_setup')).toBeVisible();
-  await expect(app.getByTestId('password_confirm')).toHaveCount(0);
+  await expect(app.getByTestId('mtls_enabled')).toBeDisabled();
   await app.getByTestId('device_new').click();
   await app.getByTestId('device_name').fill('Primo dispositivo');
   await app.getByTestId('device_password').fill('segreta');
   await app.getByTestId('device_add').click();
   await expect(app.getByTestId('credential_password')).toBeVisible();
+  await expect(app.getByTestId('mtls_enabled')).toBeEnabled();
   expect((await asked(page)).some(([type]) => type === 'save-mtls')).toBe(false);
 });
 
@@ -510,60 +456,6 @@ test('HTTPS settings save the chosen port and slider without changing the certif
   ]);
 });
 
-test('antivirus installs on request, scans files and saves periodic jobs in tabbed settings', async ({
-  page,
-}) => {
-  const app = await openInShell(page);
-  await app.getByTestId('section_antivirus').click();
-  await expect(app.getByTestId('antivirus_off')).toContainText('Antivirus disabilitato');
-  await expect(app.getByTestId('antivirus_scans')).toHaveCount(0);
-  await app.getByTestId('antivirus_open_settings').click();
-  await expect(app.getByRole('dialog').getByRole('tab')).toHaveCount(1);
-  await app.getByRole('dialog').getByTestId('antivirus_enable').click();
-  await expect(app.getByRole('dialog')).toHaveCount(0);
-  await expect(app.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
-  await expect(app.getByText('Estrazione di clamav')).toBeVisible();
-  await page.screenshot({ path: '/tmp/nas-antivirus-progress.png' });
-  await expect(app.getByTestId('antivirus_scans')).toBeVisible();
-  await app.getByTestId('antivirus_kind_file').click();
-  await expect(app.getByTestId('antivirus_kind_file').getByRole('radio')).toBeChecked();
-  await expect(app.getByTestId('antivirus_kind_quick').getByRole('radio')).not.toBeChecked();
-  await app.getByTestId('antivirus_paths').fill('/srv/storage/sample.txt');
-  await app.getByTestId('antivirus_scan').click();
-  await expect(app.getByText('Scansione completata senza minacce rilevate.')).toBeVisible();
-  await app.getByTestId('antivirus_settings').click();
-  const dialog = app.getByRole('dialog');
-  await expect(dialog.getByRole('tab')).toHaveCount(4);
-  await dialog.getByRole('tab', { name: 'Scansioni' }).click();
-  for (const kind of ['quick', 'full', 'file', 'custom']) {
-    await expect(dialog.getByTestId(`antivirus_options_${kind}`)).toBeVisible();
-  }
-  await page.screenshot({ path: '/tmp/nas-antivirus-settings-scans.png' });
-  await dialog.getByRole('tab', { name: 'Pianificazione' }).click();
-  await dialog.getByTestId('antivirus_scheduler_switch').click();
-  await dialog.getByTestId('antivirus_bootScan_card').locator('summary').click();
-  await dialog.getByTestId('antivirus_bootScan_switch').click();
-  await dialog.getByTestId('antivirus_bootScan_kind').selectOption('full');
-  await dialog.getByTestId('antivirus_shutdownScan_card').locator('summary').click();
-  await dialog.getByTestId('antivirus_shutdownScan_switch').click();
-  await dialog.getByTestId('antivirus_shutdownScan_kind').selectOption('quick');
-  await dialog.getByRole('button', { name: 'Aggiungi scansione pianificata' }).click();
-  await expect(dialog.getByTestId('antivirus_job_0')).toHaveAttribute('open', '');
-  await dialog.getByRole('button', { name: 'Salva', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
-  const requests = await asked(page);
-  expect(requests).toContainEqual([
-    'antivirus-scan',
-    { kind: 'file', paths: ['/srv/storage/sample.txt'] },
-  ]);
-  expect(requests.find(([type]) => type === 'antivirus-settings')?.[1]).toMatchObject({
-    schedulerEnabled: true,
-    bootScan: { enabled: true, kind: 'full' },
-    shutdownScan: { enabled: true, kind: 'quick' },
-    schedules: [{ kind: 'quick', time: '03:00' }],
-  });
-});
-
 test('the encryption engine is installed, activated and its words are checked', async ({
   page,
 }) => {
@@ -571,7 +463,7 @@ test('the encryption engine is installed, activated and its words are checked', 
   await app.getByTestId('section_encryption').click();
   await expect(app.getByTestId('encryption_not_installed')).toContainText('non installato');
   await app.getByTestId('encryption_install').click();
-  await expect(app.getByTestId('antivirus_progress')).toContainText('installazione');
+  await expect(app.getByTestId('operation_progress')).toContainText('installazione');
   await expect(app.getByTestId('encryption_activation')).toBeVisible();
 
   await app.getByTestId('encryption_activation_password').fill('una password lunga');
@@ -589,98 +481,4 @@ test('the encryption engine is installed, activated and its words are checked', 
   await app.getByTestId('encryption_words_done').click();
   await expect(app.getByTestId('encryption_keys')).toBeVisible();
   expect(await asked(page)).toContainEqual(['cipher-activate', { password: 'una password lunga' }]);
-});
-
-test('restores or deletes a file in quarantine, and turns the antivirus off from its settings', async ({
-  page,
-}) => {
-  const app = await openInShell(page);
-  await app.getByTestId('section_antivirus').click();
-  await app.getByTestId('antivirus_open_settings').click();
-  await app.getByRole('dialog').getByTestId('antivirus_enable').click();
-  const entry = app.getByTestId('quarantine_q-eicar');
-  await expect(entry).toContainText('Eicar-Test-Signature');
-  await expect(entry).toContainText('/srv/storage/Documenti/eicar.com');
-  await app
-    .getByTestId('antivirus_quarantine')
-    .screenshot({ path: '/tmp/nas-antivirus-quarantine.png' });
-
-  await entry.getByRole('button', { name: 'Ripristina' }).click();
-  await expect(app.getByRole('dialog')).toContainText('/srv/storage/Documenti/eicar.com');
-  await app.getByTestId('quarantine_confirm').click();
-  await expect(entry).toHaveCount(0);
-  expect(await asked(page)).toContainEqual(['antivirus-restore', { id: 'q-eicar' }]);
-
-  await app
-    .getByTestId('quarantine_q-eicar-zip')
-    .getByRole('button', { name: 'Elimina definitivamente' })
-    .click();
-  await expect(app.getByRole('dialog')).toContainText('verrà eliminato definitivamente');
-  await app.getByTestId('quarantine_confirm').click();
-  await expect(app.getByTestId('antivirus_quarantine_empty')).toContainText(
-    'La quarantena è vuota.',
-  );
-  expect(await asked(page)).toContainEqual(['antivirus-delete', { id: 'q-eicar-zip' }]);
-
-  await app.getByTestId('antivirus_settings').click();
-  const dialog = app.getByRole('dialog');
-  await dialog.getByRole('tab', { name: 'Generale' }).click();
-  await dialog.getByTestId('antivirus_disable').click();
-  await expect(dialog.getByRole('alert')).toContainText('L’antivirus resta installato');
-  await dialog.getByTestId('antivirus_disable_confirm').click();
-  await expect(app.getByTestId('antivirus_off')).toBeVisible();
-  expect(await asked(page)).toContainEqual(['antivirus-enable', { enabled: false }]);
-});
-
-test('a custom scan skips the unchanged files when asked, and the settings forget them', async ({
-  page,
-}) => {
-  const app = await openInShell(page);
-  await app.getByTestId('section_antivirus').click();
-  await app.getByTestId('antivirus_open_settings').click();
-  await app.getByRole('dialog').getByTestId('antivirus_enable').click();
-  await expect(app.getByTestId('antivirus_scans')).toBeVisible();
-  await expect(app.getByTestId('antivirus_scans')).toContainText('dopo 30 giorni');
-  await expect(app.getByTestId('antivirus_skip_unchanged')).toHaveCount(0);
-  await app.getByTestId('antivirus_kind_custom').click();
-  await expect(app.getByTestId('antivirus_skip_unchanged')).not.toBeChecked();
-  await app.getByTestId('antivirus_skip_unchanged_switch').click();
-  await app.getByTestId('antivirus_paths').fill('/srv/storage/Documenti');
-  await app.getByTestId('antivirus_scan').click();
-  await expect(app.getByText('Saltati perché non modificati: 30')).toBeVisible();
-  await app.getByTestId('antivirus_scans').screenshot({ path: '/tmp/nas-antivirus-skip.png' });
-  expect(await asked(page)).toContainEqual([
-    'antivirus-scan',
-    { kind: 'custom', paths: ['/srv/storage/Documenti'], skipUnchanged: true },
-  ]);
-
-  await app.getByTestId('antivirus_settings').click();
-  const dialog = app.getByRole('dialog');
-  await dialog.getByRole('tab', { name: 'Scansioni' }).click();
-  await expect(dialog.getByTestId('antivirus_scanned_archive')).toContainText(
-    'File già controllati',
-  );
-  await dialog.getByTestId('antivirus_scanned_archive').locator('summary').click();
-  await dialog.getByTestId('antivirus_forget').click();
-  await expect(dialog).toHaveCount(0);
-  expect(await asked(page)).toContainEqual(['antivirus-forget', undefined]);
-});
-
-test('the antivirus signatures are updated from the general settings', async ({ page }) => {
-  const app = await openInShell(page);
-  await app.getByTestId('section_antivirus').click();
-  await app.getByTestId('antivirus_open_settings').click();
-  await app.getByTestId('antivirus_enable').click();
-  await expect(app.getByTestId('antivirus_scans')).toBeVisible();
-
-  await app.getByTestId('antivirus_settings').click();
-  const dialog = app.getByRole('dialog');
-  await dialog.getByRole('tab', { name: 'Generale' }).click();
-  await expect(dialog.getByTestId('antivirus_general')).toContainText('Firme antivirus del');
-  await page.screenshot({ path: '/tmp/nas-antivirus-signatures.png' });
-  await dialog.getByRole('button', { name: 'Aggiorna firme' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(app.getByText('Aggiornamento delle firme in corso')).toBeVisible();
-  await expect(app.getByText('Download delle firme main')).toBeVisible();
-  expect(await asked(page)).toContainEqual(['antivirus-update', undefined]);
 });
