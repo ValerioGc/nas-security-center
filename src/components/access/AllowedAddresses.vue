@@ -41,6 +41,8 @@ const shown = ref(restricted.value);
 watch([restricted, () => props.restriction], ([on]) => (shown.value = on));
 
 async function open() {
+  value.value = '';
+  label.value = '';
   adding.value = true;
   await nextTick();
   valueField.value?.focus();
@@ -56,8 +58,6 @@ function submit() {
     { kind: kind.value, value: value.value.trim(), label: label.value.trim() },
     (added) => {
       if (added) {
-        value.value = '';
-        label.value = '';
         adding.value = false;
       }
     },

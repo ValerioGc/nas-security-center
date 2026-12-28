@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import { useSsh } from '@/composables/useSsh';
 import { failureMessage } from '@/utils/failureMessage';
-import { NasSwitch } from '@valeriogc/nas-base-app';
+import { NasLoading, NasSwitch } from '@valeriogc/nas-base-app';
 
 import CommonModal from '@/components/common/CommonModal.vue';
 import DetailGrid, { type Detail } from '@/components/common/DetailGrid.vue';
@@ -136,7 +136,7 @@ watch(status, () => {
       </button>
     </p>
 
-    <output v-if="loading && !status" class="muted">{{ t.loading }}</output>
+    <NasLoading v-if="loading && !status" :label="t.loading" />
 
     <template v-if="status">
       <div class="surface_card page_panel" data-testid="ssh_panel">

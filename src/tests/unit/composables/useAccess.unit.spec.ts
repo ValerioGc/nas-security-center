@@ -39,6 +39,22 @@ beforeEach(() => {
 });
 
 describe('the access of the NAS', () => {
+  it('opens and changes the rules while an older launcher leaves the switch unanswered', async () => {
+    vi.mocked(askNasShell).mockImplementation((type: string) =>
+      type === 'access-restriction'
+        ? new Promise<never>(() => undefined)
+        : Promise.resolve((type.endsWith('access-rule') ? [laptop] : DEFAULTS[type]) as never),
+    );
+    const access = useAccess();
+    await access.load();
+    expect(access.loading.value).toBe(false);
+
+    expect(await access.addRule({ kind: 'ip', value: laptop.value, label: '' })).toBe(true);
+    expect(access.ruleBusy.value).toBe(false);
+    expect(await access.removeRule(laptop)).toBe(true);
+    expect(access.ruleBusy.value).toBe(false);
+  });
+
   it('loads the settings, the rules and the lock, and has nothing to save at first', async () => {
     answering({ ...DEFAULTS, 'access-rules': [laptop] });
     const access = useAccess();

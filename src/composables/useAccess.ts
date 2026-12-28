@@ -101,7 +101,7 @@ export function useAccess() {
     }
   }
 
-  /** Missing on a launcher that applies the rules without a switch. */
+  /** Never awaited at first, because an older launcher leaves the request without an answer. */
   async function loadRestriction() {
     try {
       restriction.value = await askNasShell<AccessRestriction>('access-restriction');
@@ -113,13 +113,13 @@ export function useAccess() {
   async function load() {
     loading.value = true;
     error.value = '';
+    void loadRestriction();
     try {
       const [current, listed] = await Promise.all([
         askNasShell<AccessSettings>('access-settings'),
         askNasShell<AccessRule[]>('access-rules'),
         loadPolicy(),
         loadDiscovery(),
-        loadRestriction(),
       ]);
       keepSettings(current);
       rules.value = listed;
@@ -192,7 +192,9 @@ export function useAccess() {
     ruleError.value = '';
     try {
       rules.value = await run();
-      await loadRestriction();
+      if (restriction.value) {
+        await loadRestriction();
+      }
       return true;
     } catch (cause) {
       ruleError.value = reason(cause);

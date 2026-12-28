@@ -90,8 +90,14 @@ describe('the allowed addresses', () => {
     expect(document.activeElement).toBe(wrapper.get('[data-testid="access_rule_value"]').element);
     expect(wrapper.find('[data-testid="access_rule_open"]').exists()).toBe(false);
 
+    await wrapper.get('[data-testid="access_rule_value"]').setValue('192.168.1.9');
     await wrapper.get('[data-testid="access_rule_cancel"]').trigger('click');
     expect(wrapper.find('[data-testid="access_rule_form"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="access_rule_open"]').trigger('click');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="access_rule_value"]').element.value).toBe(
+      '',
+    );
     wrapper.unmount();
   });
 

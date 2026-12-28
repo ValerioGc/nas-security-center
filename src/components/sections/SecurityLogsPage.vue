@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { formatMoment } from '@/utils/formatMoment';
 import { askNasShell } from '@/services/nasShell';
 import type { AccessSettings, RefusedSignIn } from '@/types';
-import { NasIcon } from '@valeriogc/nas-base-app';
+import { NasIcon, NasLoading } from '@valeriogc/nas-base-app';
 import refreshIcon from '@/assets/icons/refresh.svg?url';
 
 const { t } = useI18n();
@@ -71,7 +71,7 @@ onMounted(load);
     </p>
 
     <section class="surface_card">
-      <output v-if="loading && !refused.length" class="empty">{{ t.loading }}</output>
+      <NasLoading v-if="loading && !refused.length" :label="t.loading" />
       <p v-else-if="!refused.length" class="empty" data-testid="logs_empty">{{ t.noRefused }}</p>
       <div v-else class="app_scroll">
         <table data-testid="logs_table">
@@ -108,7 +108,6 @@ onMounted(load);
 }
 
 .empty {
-  display: block;
   margin: 0;
   padding: 48px 24px;
   color: var(--nas-muted);

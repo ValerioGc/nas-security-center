@@ -12,7 +12,7 @@ import {
 import type { ServerCertificate } from '@/types';
 import { failureMessage } from '@/utils/failureMessage';
 import { shell } from '@/services/nasShell';
-import { NasIcon } from '@valeriogc/nas-base-app';
+import { NasIcon, NasLoading } from '@valeriogc/nas-base-app';
 import CommonModal from '@/components/common/CommonModal.vue';
 import PasswordConfirm from '@/components/devices/PasswordConfirm.vue';
 import ActiveCertificate from '@/components/certificates/ActiveCertificate.vue';
@@ -108,7 +108,7 @@ onMounted(load);
       <span class="alert_message">{{ error }}</span>
       <button type="button" class="action_button" @click="load">{{ t.retry }}</button>
     </p>
-    <output v-if="loading && !state" class="muted">{{ t.loading }}</output>
+    <NasLoading v-if="loading && !state" :label="t.loading" />
 
     <template v-if="state">
       <p v-if="!state.served" class="alert alert_info" data-testid="certificate_https_off">

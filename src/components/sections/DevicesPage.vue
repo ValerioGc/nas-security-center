@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { useDevices } from '@/composables/useDevices';
 import { deviceStatus } from '@/utils/deviceStatus';
 import { formatMoment } from '@/utils/formatMoment';
-import { NasIcon } from '@valeriogc/nas-base-app';
+import { NasIcon, NasLoading } from '@valeriogc/nas-base-app';
 import { deviceIcons } from '@/utils/deviceIcons';
 import addIcon from '@/assets/icons/add.svg?url';
 import MtlsPanel from '@/components/devices/MtlsPanel.vue';
@@ -61,7 +61,7 @@ onMounted(load);
       <button type="button" class="action_button" @click="load">{{ t.retry }}</button>
     </p>
 
-    <output v-if="loading && !mtls" class="muted">{{ t.loading }}</output>
+    <NasLoading v-if="loading && !mtls" :label="t.loading" />
 
     <MtlsPanel v-if="mtls" :state="mtls" :has-devices="devices.length > 0" :save="switchMtls" />
 
