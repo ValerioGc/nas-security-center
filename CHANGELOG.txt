@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.9]
+
+### Added
+
+- Implement access restriction functionality with UI updates and tests.
+
 ## [0.9.8]
 
 ### Changed
