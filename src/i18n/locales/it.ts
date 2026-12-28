@@ -355,7 +355,6 @@ export const it = {
     progress: 'Motore di cifratura',
     version: 'Versione {version}',
     enabled: 'Motore acceso',
-    enabledNote: 'Il motore si avvia con il NAS ed è usato dalle app File e Backup.',
     off: 'Motore spento',
     offNote: 'Le chiavi restano sul NAS. I file cifrati si aprono di nuovo con il motore acceso.',
     notRunning: 'Il motore è acceso ma non risponde. Il motivo è nel journal di sistema.',

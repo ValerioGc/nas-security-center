@@ -184,9 +184,7 @@ async function confirmRemove() {
             :disabled="busy"
             testid="encryption_enabled"
           />
-          <p class="muted">
-            {{ status.enabled ? t.encryption.enabledNote : t.encryption.offNote }}
-          </p>
+          <p v-if="!status.enabled" class="muted">{{ t.encryption.offNote }}</p>
           <p
             v-if="status.enabled && !status.running"
             class="alert alert_warning"

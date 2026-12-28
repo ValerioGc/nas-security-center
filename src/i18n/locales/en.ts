@@ -352,7 +352,6 @@ export const en: typeof it = {
     progress: 'Encryption engine',
     version: 'Version {version}',
     enabled: 'Engine on',
-    enabledNote: 'The engine starts with the NAS and is used by the Files and Backup apps.',
     off: 'Engine off',
     offNote: 'The keys stay on the NAS. Encrypted files open again once the engine is on.',
     notRunning: 'The engine is on but does not answer. The reason is in the system journal.',
