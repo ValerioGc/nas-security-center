@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.10]
+
+### Added
+
+- Add loading component to various pages and update access rules handling.
+
 ## [0.9.9]
 
 ### Added
