@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.7]
+
+### Changed
+
+- Remove antivirus functionality and related tests.
+
 ## [0.9.6]
 
 ### Added
