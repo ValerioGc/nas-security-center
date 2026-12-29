@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.12]
+
+### Added
+
+- Enhance encryption error handling and retry logic.
+
 ## [0.9.11]
 
 ### Changed

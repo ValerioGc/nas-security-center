@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "nas-security-center-axum"
-version = "0.9.11"
+version = "0.9.12"
 dependencies = [
  "axum",
  "nas-app-core",
