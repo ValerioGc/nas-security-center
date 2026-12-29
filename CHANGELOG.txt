@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.13]
+
+### Added
+
+- Add new password and recovery key modals, refactor encryption page components.
+
 ## [0.9.12]
 
 ### Added
