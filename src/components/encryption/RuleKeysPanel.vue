@@ -2,6 +2,8 @@
 
 import { ref } from 'vue';
 import { useI18n } from '@/i18n';
+import encryptionIcon from '@/assets/icons/encryption.svg?url';
+import EmptyState from '@/components/common/EmptyState.vue';
 import PasswordConfirm from '@/components/devices/PasswordConfirm.vue';
 import type { CipherRuleKey } from '@/types';
 
@@ -41,9 +43,12 @@ async function confirm(password: string) {
   <div class="surface_card page_panel" data-testid="encryption_rule_keys">
     <h2>{{ t.encryption.ruleKeys }}</h2>
     <p class="muted">{{ t.encryption.ruleKeysNote }}</p>
-    <p v-if="keys.length === 0" class="muted" data-testid="encryption_rule_keys_empty">
-      {{ t.encryption.noRuleKeys }}
-    </p>
+    <EmptyState
+      v-if="keys.length === 0"
+      :svg="encryptionIcon"
+      :title="t.encryption.noRuleKeys"
+      testid="encryption_rule_keys_empty"
+    />
     <ul v-else class="rule_keys">
       <li v-for="item in keys" :key="item.key" class="rule_key" data-testid="encryption_rule_key">
         <div class="key_row">

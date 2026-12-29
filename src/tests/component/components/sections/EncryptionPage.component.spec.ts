@@ -144,6 +144,7 @@ it('reads the state again after a request that failed', async () => {
 
 it('turns the engine off and on, and says when it does not answer', async () => {
   await page();
+  expect(byTestId('encryption_enabled_switch')?.title).toBe('Motore acceso');
   await click('encryption_enabled');
   expect(askNasShell).toHaveBeenCalledWith('cipher-enable', { enabled: false }, 130000);
   expect(byTestId('encryption_keys')).toBeNull();
@@ -220,6 +221,14 @@ it('downloads the key files and checks the words of the recovery key', async () 
     'application/pgp-keys',
   );
 
+  expect(byTestId('encryption_recovery_words')).toBeNull();
+  await click('encryption_enter_words');
+  answers['cipher-check-recovery'] = new Error('phrase_mismatch');
+  await type('encryption_recovery_words', 'wrong words');
+  await click('encryption_check_recovery');
+  expect(byTestId('encryption_recovery_error')?.textContent).toContain('non corrispondono');
+
+  delete answers['cipher-check-recovery'];
   await type('encryption_recovery_words', WORDS.join(' '));
   await click('encryption_check_recovery');
   expect(askNasShell).toHaveBeenCalledWith(
@@ -238,9 +247,15 @@ it('downloads the key files and checks the words of the recovery key', async () 
 
 it('changes the password of the default key and says so', async () => {
   await page();
+  expect(byTestId('encryption_password')).toBeNull();
+  await click('encryption_edit_password');
   await type('encryption_current_password', 'the old password');
   await type('encryption_new_password', PASSWORD);
   await type('encryption_new_confirm', PASSWORD);
+  answers['cipher-change-password'] = new Error('wrong_password');
+  await click('encryption_change_password');
+  expect(byTestId('encryption_password_error')?.textContent).toContain('Password errata.');
+  delete answers['cipher-change-password'];
   await click('encryption_change_password');
 
   expect(askNasShell).toHaveBeenCalledWith(
@@ -249,8 +264,12 @@ it('changes the password of the default key and says so', async () => {
     130000,
   );
   expect(byTestId('encryption_password_changed')).not.toBeNull();
+  expect(byTestId('encryption_password')).toBeNull();
+  expect(byTestId('encryption_error')).toBeNull();
+
+  await click('encryption_edit_password');
   expect((byTestId('encryption_current_password') as HTMLInputElement).value).toBe('');
-  expect((byTestId('encryption_new_password') as HTMLInputElement).value).toBe('');
+  expect(byTestId('encryption_password_changed')).toBeNull();
 });
 
 it('removes the engine only after a confirmation', async () => {

@@ -11,12 +11,14 @@ import encryptionIcon from '@/assets/icons/encryption.svg?url';
 
 import ActivationPanel from '@/components/encryption/ActivationPanel.vue';
 import KeysPanel from '@/components/encryption/KeysPanel.vue';
-import PasswordPanel from '@/components/encryption/PasswordPanel.vue';
+import PasswordModal from '@/components/encryption/PasswordModal.vue';
+import RecoveryKeyModal from '@/components/encryption/RecoveryKeyModal.vue';
 import RuleKeysPanel from '@/components/encryption/RuleKeysPanel.vue';
 import RecoveryWordsModal from '@/components/encryption/RecoveryWordsModal.vue';
 import OperationProgress from '@/components/common/OperationProgress.vue';
 import CommonModal from '@/components/common/CommonModal.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
+import PanelRow from '@/components/common/PanelRow.vue';
 
 const KEY_TYPE = 'application/pgp-keys';
 
@@ -46,6 +48,8 @@ const wordsVerified = ref(false);
 const recoveryVerified = ref(false);
 const passwordChanged = ref(false);
 const removeOpen = ref(false);
+const passwordOpen = ref(false);
+const recoveryOpen = ref(false);
 
 const working = computed(() => retrying.value || Boolean(status.value?.operation.phase));
 const failure = computed(() => {
@@ -63,6 +67,12 @@ watch(ready, (isReady) => {
   if (isReady) {
     void loadRuleKeys();
   }
+});
+
+// Each window starts without the outcome of the last one, and leaves no failure behind.
+watch([passwordOpen, recoveryOpen], () => {
+  error.value = '';
+  recoveryVerified.value = false;
 });
 
 // The words leave the page together with their window.
@@ -119,6 +129,14 @@ async function checkTyped(words: string) {
 async function change(current: string, next: string) {
   passwordChanged.value = false;
   passwordChanged.value = await changePassword(current, next);
+  if (passwordChanged.value) {
+    passwordOpen.value = false;
+  }
+}
+
+function editPassword() {
+  passwordChanged.value = false;
+  passwordOpen.value = true;
 }
 
 async function confirmRemove() {
@@ -181,16 +199,20 @@ async function confirmRemove() {
 
       <template v-else>
         <div class="surface_card page_panel" data-testid="encryption_engine">
-          <h2>{{ t.encryption.progress }}</h2>
-          <p v-if="status.version" class="muted">
-            {{ t.encryption.version.replace('{version}', status.version) }}
-          </p>
-          <NasSwitch
-            v-model="enabled"
-            :label="t.encryption.enabled"
-            :disabled="busy"
-            testid="encryption_enabled"
-          />
+          <PanelRow
+            main
+            :title="t.encryption.progress"
+            :note="status.version ? t.encryption.version.replace('{version}', status.version) : ''"
+          >
+            <NasSwitch
+              v-model="enabled"
+              class="engine_switch"
+              :label="t.encryption.enabled"
+              :title="t.encryption.enabled"
+              :disabled="busy"
+              testid="encryption_enabled"
+            />
+          </PanelRow>
           <p v-if="!status.enabled" class="muted">{{ t.encryption.offNote }}</p>
           <p
             v-if="status.enabled && !status.running && !failure"
@@ -206,19 +228,16 @@ async function confirmRemove() {
         <template v-if="ready">
           <KeysPanel
             :busy="busy"
-            :verified="recoveryVerified"
+            :changed="passwordChanged"
             @download-default="downloadDefault"
-            @download-recovery="downloadRecovery"
-            @check-recovery="checkTyped"
+            @edit-password="editPassword"
+            @enter-words="recoveryOpen = true"
           />
-          <PasswordPanel :busy="busy" :changed="passwordChanged" @change="change" />
           <RuleKeysPanel :keys="ruleKeys" :remove="removeRuleKey" />
         </template>
 
         <div class="surface_card page_panel" data-testid="encryption_removal">
-          <h2>{{ t.encryption.removal }}</h2>
-          <p class="muted">{{ t.encryption.removalNote }}</p>
-          <div class="app_toolbar">
+          <PanelRow main :title="t.encryption.removal" :note="t.encryption.removalNote">
             <button
               type="button"
               class="action_button danger"
@@ -228,7 +247,7 @@ async function confirmRemove() {
             >
               {{ t.encryption.remove }}
             </button>
-          </div>
+          </PanelRow>
         </div>
       </template>
     </template>
@@ -244,7 +263,25 @@ async function confirmRemove() {
       @check="checkWords"
     />
 
-    <CommonModal v-model="removeOpen" :title="t.encryption.remove">
+    <PasswordModal
+      v-if="passwordOpen"
+      v-model="passwordOpen"
+      :busy="busy"
+      :error="error"
+      @change="change"
+    />
+
+    <RecoveryKeyModal
+      v-if="recoveryOpen"
+      v-model="recoveryOpen"
+      :busy="busy"
+      :verified="recoveryVerified"
+      :error="error"
+      @check="checkTyped"
+      @download="downloadRecovery"
+    />
+
+    <CommonModal v-model="removeOpen" :title="t.encryption.remove" compact>
       <p>{{ t.encryption.removalNote }}</p>
       <template #footer>
         <button type="button" class="action_button" @click="removeOpen = false">
@@ -268,6 +305,16 @@ async function confirmRemove() {
 
 .encryption_alert {
   margin-bottom: 20px;
+}
+
+// The tooltip shows the name of the switch, which stays there for screen readers.
+.engine_switch :deep(.app_switch_label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 </style>

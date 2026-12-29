@@ -385,8 +385,10 @@ export const it = {
     keys: 'Chiavi',
     keysNote:
       'Con i file delle chiavi i file cifrati si aprono anche su un altro computer con GnuPG.',
-    downloadDefault: 'Scarica la chiave predefinita',
-    defaultKeyNote: 'Il file resta protetto dalla password della chiave predefinita.',
+    defaultKey: 'Chiave predefinita',
+    enterWords: 'Inserisci le 24 parole',
+    downloadDefault: 'Scarica la chiave',
+    defaultKeyNote: 'Protetta da una password, necessaria anche per usare il file scaricato.',
     recovery: 'Chiave di recupero',
     recoveryNote:
       'La chiave di recupero non è salvata sul NAS. Il suo file si ricava di nuovo dalle 24 parole.',
@@ -399,7 +401,7 @@ export const it = {
     ruleKeys: 'Chiavi delle regole di backup',
     ruleKeysNote:
       'Ogni regola di backup con password propria ha una chiave sul NAS. Senza di essa i backup si aprono con il file della chiave copiato accanto a essi o con la chiave di recupero.',
-    noRuleKeys: 'Nessuna chiave di regola presente.',
+    noRuleKeys: 'Nessuna chiave presente',
     appRemoved: 'Applicazione non più installata',
     removeRuleKey: 'Elimina chiave',
     removeRuleKeyNote:

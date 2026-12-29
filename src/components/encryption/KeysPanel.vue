@@ -1,26 +1,25 @@
 <script setup lang="ts">
 
-import { ref } from 'vue';
 import { useI18n } from '@/i18n';
 import { NasIcon } from '@valeriogc/nas-base-app';
 import downloadIcon from '@/assets/icons/download.svg?url';
+import PanelRow from '@/components/common/PanelRow.vue';
 
 interface Props {
   busy: boolean;
-  /** Raised by the page once the engine recognised the words */
-  verified: boolean;
+  /** Raised by the page once the engine took the new password */
+  changed: boolean;
 }
 
 defineProps<Props>();
 
 const emit = defineEmits<{
   downloadDefault: [];
-  downloadRecovery: [words: string];
-  checkRecovery: [words: string];
+  editPassword: [];
+  enterWords: [];
 }>();
 
 const { t } = useI18n();
-const words = ref('');
 
 </script>
 
@@ -28,8 +27,17 @@ const words = ref('');
   <div class="surface_card page_panel" data-testid="encryption_keys">
     <h2>{{ t.encryption.keys }}</h2>
     <p class="muted">{{ t.encryption.keysNote }}</p>
-    <div class="key_row">
-      <p class="muted">{{ t.encryption.defaultKeyNote }}</p>
+
+    <PanelRow class="key_part" :title="t.encryption.defaultKey" :note="t.encryption.defaultKeyNote">
+      <button
+        type="button"
+        class="action_button"
+        :disabled="busy"
+        data-testid="encryption_edit_password"
+        @click="emit('editPassword')"
+      >
+        {{ t.encryption.savePassword }}
+      </button>
       <button
         type="button"
         class="action_button"
@@ -40,62 +48,36 @@ const words = ref('');
         <NasIcon :svg="downloadIcon" />
         {{ t.encryption.downloadDefault }}
       </button>
-    </div>
-
-    <h3>{{ t.encryption.recovery }}</h3>
-    <p class="muted">{{ t.encryption.recoveryNote }}</p>
-    <label class="field">
-      {{ t.encryption.wordsField }}
-      <textarea
-        v-model="words"
-        rows="3"
-        autocomplete="off"
-        spellcheck="false"
-        :disabled="busy"
-        data-testid="encryption_recovery_words"
-      ></textarea>
-    </label>
+    </PanelRow>
     <p
-      v-if="verified"
+      v-if="changed"
       class="alert alert_success"
       role="status"
-      data-testid="encryption_recovery_ok"
+      data-testid="encryption_password_changed"
     >
-      {{ t.encryption.verified }}
+      {{ t.encryption.passwordChanged }}
     </p>
-    <div class="app_toolbar">
+
+    <PanelRow class="key_part" :title="t.encryption.recovery" :note="t.encryption.recoveryNote">
       <button
         type="button"
         class="action_button"
-        :disabled="busy || !words.trim()"
-        data-testid="encryption_check_recovery"
-        @click="emit('checkRecovery', words)"
+        :disabled="busy"
+        data-testid="encryption_enter_words"
+        @click="emit('enterWords')"
       >
-        {{ t.encryption.check }}
+        {{ t.encryption.enterWords }}
       </button>
-      <button
-        type="button"
-        class="action_button"
-        :disabled="busy || !words.trim()"
-        data-testid="encryption_download_recovery"
-        @click="emit('downloadRecovery', words)"
-      >
-        <NasIcon :svg="downloadIcon" />
-        {{ t.encryption.downloadRecovery }}
-      </button>
-    </div>
+    </PanelRow>
   </div>
 </template>
 
 <style scoped lang="scss">
 
-.key_row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+.key_part {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nas-border);
 }
 
 </style>

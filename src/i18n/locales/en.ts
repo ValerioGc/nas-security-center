@@ -381,8 +381,10 @@ export const en: typeof it = {
     done: 'Done',
     keys: 'Keys',
     keysNote: 'With the key files the encrypted files also open on another computer with GnuPG.',
-    downloadDefault: 'Download the default key',
-    defaultKeyNote: 'The file stays protected by the password of the default key.',
+    defaultKey: 'Default key',
+    enterWords: 'Enter the 24 words',
+    downloadDefault: 'Download the key',
+    defaultKeyNote: 'Protected by a password, needed to use the downloaded file too.',
     recovery: 'Recovery key',
     recoveryNote:
       'The recovery key is not stored on the NAS. Its file is derived again from the 24 words.',
@@ -395,7 +397,7 @@ export const en: typeof it = {
     ruleKeys: 'Keys of the backup rules',
     ruleKeysNote:
       'Each backup rule with its own password has a key on the NAS. Without it the backups open with the key file copied beside them or with the recovery key.',
-    noRuleKeys: 'No rule key present.',
+    noRuleKeys: 'No key present',
     appRemoved: 'Application no longer installed',
     removeRuleKey: 'Remove key',
     removeRuleKeyNote:
