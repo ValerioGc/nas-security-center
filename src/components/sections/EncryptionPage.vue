@@ -2,7 +2,7 @@
 
 import { computed, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
-import { useEncryption } from '@/composables/useEncryption';
+import { encryptionFailure, useEncryption } from '@/composables/useEncryption';
 import type { CipherActivation } from '@/types';
 import { saveFile } from '@/utils/saveFile';
 import { NasSwitch } from '@valeriogc/nas-base-app';
@@ -26,7 +26,8 @@ const {
   ruleKeys,
   error,
   busy,
-  load,
+  retrying,
+  retry,
   loadRuleKeys,
   removeRuleKey,
   install,
@@ -46,7 +47,11 @@ const recoveryVerified = ref(false);
 const passwordChanged = ref(false);
 const removeOpen = ref(false);
 
-const working = computed(() => Boolean(status.value?.operation.phase));
+const working = computed(() => retrying.value || Boolean(status.value?.operation.phase));
+const failure = computed(() => {
+  const reason = status.value?.operation.error;
+  return error.value || (reason ? encryptionFailure(reason, t.value) : '');
+});
 const ready = computed(() => Boolean(status.value?.running && status.value.active));
 
 const enabled = computed({
@@ -131,11 +136,13 @@ async function confirmRemove() {
       <p>{{ t.encryption.intro }}</p>
     </header>
 
-    <div v-if="error || status?.operation.error" class="alert encryption_alert" role="alert">
+    <div v-if="failure && !working" class="alert encryption_alert" role="alert">
       <span class="alert_message" data-testid="encryption_error">
-        {{ error || status?.operation.error }}
+        {{ failure }}
       </span>
-      <button type="button" class="action_button" @click="load">{{ t.retry }}</button>
+      <button type="button" class="action_button" data-testid="encryption_retry" @click="retry">
+        {{ t.retry }}
+      </button>
     </div>
 
     <EmptyState
@@ -186,7 +193,7 @@ async function confirmRemove() {
           />
           <p v-if="!status.enabled" class="muted">{{ t.encryption.offNote }}</p>
           <p
-            v-if="status.enabled && !status.running"
+            v-if="status.enabled && !status.running && !failure"
             class="alert alert_warning"
             data-testid="encryption_not_running"
           >

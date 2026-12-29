@@ -19,9 +19,17 @@ const ENGINE_ERRORS = {
   invalid_phrase: 'invalidPhrase',
   phrase_mismatch: 'phraseMismatch',
   key_not_found: 'keyNotFound',
+  'the installer of the encryption engine stopped': 'installStopped',
+  'the encryption engine did not start': 'notStarted',
+  'the encryption engine cannot be turned on': 'notStarted',
+  'the encryption engine cannot be turned off': 'notStopped',
+  'the installer of the encryption engine stopped, the previous version is back': 'updateFailed',
+  'the new version of the encryption engine did not start, the previous one is back':
+    'updateFailed',
+  'the removal of the encryption engine stopped': 'removalStopped',
 } as const;
 
-/** The text for a failure, the codes of the engine included. */
+/** The text for a failure, the codes of the engine and the reasons of its installation included. */
 export function encryptionFailure(cause: unknown, t: Translations) {
   const reason = cause instanceof Error ? cause.message : String(cause);
   if (Object.hasOwn(ENGINE_ERRORS, reason)) {
@@ -40,6 +48,7 @@ export function useEncryption() {
   const ruleKeys = ref<CipherRuleKey[]>([]);
   const error = ref('');
   const pending = ref(false);
+  const retrying = ref(false);
   const busy = computed(() => pending.value || Boolean(status.value?.operation.phase));
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
@@ -91,6 +100,27 @@ export function useEncryption() {
     return (await ask<T>(type, payload))?.value ?? null;
   }
 
+  const install = () => done('cipher-install');
+  const enable = (enabled: boolean) => done('cipher-enable', { enabled });
+
+  /** Repeats what failed. An engine already installed is started, otherwise the state is read. */
+  async function retry() {
+    const known = status.value;
+    retrying.value = true;
+    try {
+      if (known?.operation.error && !known.installed) {
+        await install();
+      } else if (known?.enabled && !known.running) {
+        await enable(true);
+      } else {
+        error.value = '';
+        await load();
+      }
+    } finally {
+      retrying.value = false;
+    }
+  }
+
   async function loadRuleKeys() {
     try {
       const keys = await askNasShell<CipherRuleKey[] | null>('cipher-rule-keys');
@@ -126,10 +156,12 @@ export function useEncryption() {
     error,
     busy,
     load,
+    retrying,
+    retry,
     loadRuleKeys,
     removeRuleKey,
-    install: () => done('cipher-install'),
-    enable: (enabled: boolean) => done('cipher-enable', { enabled }),
+    install,
+    enable,
     remove: () => done('cipher-remove'),
     activate: (password: string) => value<CipherActivation>('cipher-activate', { password }),
     checkRecovery: (words: string) => done('cipher-check-recovery', { words }),

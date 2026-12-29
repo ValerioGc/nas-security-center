@@ -426,6 +426,11 @@ export const it = {
       phraseMismatch: 'Le parole non corrispondono alla chiave di recupero di questo NAS.',
       keyNotFound: 'Chiave non trovata.',
       notAnswering: 'Il motore di cifratura non risponde.',
+      installStopped: 'L’installazione del motore di cifratura si è interrotta.',
+      notStarted: 'Il motore di cifratura non si è avviato.',
+      notStopped: 'Il motore di cifratura non si è spento.',
+      updateFailed: 'Aggiornamento non riuscito. È stata ripristinata la versione precedente.',
+      removalStopped: 'La rimozione del motore di cifratura si è interrotta.',
     },
   },
 };

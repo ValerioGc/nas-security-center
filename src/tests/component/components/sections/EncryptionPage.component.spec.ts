@@ -101,7 +101,45 @@ it('follows the installation and shows why it failed', async () => {
   });
   await vi.advanceTimersByTimeAsync(2000);
   await flushPromises();
-  expect(byTestId('encryption_error')?.textContent).toContain('did not start');
+  expect(byTestId('encryption_error')?.textContent).toContain('non si è avviato');
+
+  await click('encryption_retry');
+  expect(askNasShell).toHaveBeenCalledWith('cipher-install', undefined, 130000);
+});
+
+it('starts an engine that did not start again, and shows the progress meanwhile', async () => {
+  const failed = {
+    running: false,
+    operation: { phase: '', error: 'the installer of the encryption engine stopped' },
+  };
+  state = cipherStatus(failed);
+  let finish: (value: unknown) => void = () => undefined;
+  answers['cipher-enable'] = new Promise((resolve) => (finish = resolve));
+  await page();
+  expect(byTestId('encryption_error')?.textContent).toContain('si è interrotta');
+  expect(byTestId('encryption_not_running')).toBeNull();
+
+  await click('encryption_retry');
+  expect(askNasShell).toHaveBeenCalledWith('cipher-enable', { enabled: true }, 130000);
+  expect(byTestId('operation_progress')).not.toBeNull();
+  expect(byTestId('encryption_error')).toBeNull();
+
+  state = cipherStatus();
+  finish(undefined);
+  await flushPromises();
+  expect(byTestId('operation_progress')).toBeNull();
+  expect(byTestId('encryption_error')).toBeNull();
+  expect(byTestId('encryption_keys')).not.toBeNull();
+});
+
+it('reads the state again after a request that failed', async () => {
+  await page();
+  answers['cipher-enable'] = new Error('no answer');
+  await click('encryption_enabled');
+  expect(byTestId('encryption_error')?.textContent).toContain('no answer');
+  state = cipherStatus();
+  await click('encryption_retry');
+  expect(byTestId('encryption_error')).toBeNull();
 });
 
 it('turns the engine off and on, and says when it does not answer', async () => {

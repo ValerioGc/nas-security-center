@@ -422,6 +422,11 @@ export const en: typeof it = {
       phraseMismatch: 'The words do not match the recovery key of this NAS.',
       keyNotFound: 'Key not found.',
       notAnswering: 'The encryption engine does not answer.',
+      installStopped: 'The installation of the encryption engine stopped.',
+      notStarted: 'The encryption engine did not start.',
+      notStopped: 'The encryption engine did not stop.',
+      updateFailed: 'Update failed. The previous version is back.',
+      removalStopped: 'The removal of the encryption engine stopped.',
     },
   },
 };
