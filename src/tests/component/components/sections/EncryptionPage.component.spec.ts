@@ -185,7 +185,7 @@ it('activates with a password typed twice and shows the words once', async () =>
   answers['cipher-check-recovery'] = new Error('phrase_mismatch');
   await type('encryption_verify_words', 'wrong words');
   await click('encryption_check_words');
-  expect(byTestId('encryption_verify_error')?.textContent).toContain('non corrispondono');
+  expect(byTestId('encryption_verify_error')?.textContent).toContain('non corrisponde');
 
   delete answers['cipher-check-recovery'];
   await type('encryption_verify_words', WORDS.join(' '));
@@ -204,7 +204,7 @@ it('warns before closing the words without verifying them', async () => {
   await click('encryption_activate');
 
   await click('encryption_skip');
-  expect(byTestId('encryption_skip_warning')?.textContent).toContain('non vengono più mostrate');
+  expect(byTestId('encryption_skip_warning')?.textContent).toContain('non verrà più mostrata');
   await click('encryption_skip_confirm');
   expect(byTestId('encryption_skip_warning')).toBeNull();
 });
@@ -226,7 +226,7 @@ it('downloads the key files and checks the words of the recovery key', async () 
   answers['cipher-check-recovery'] = new Error('phrase_mismatch');
   await type('encryption_recovery_words', 'wrong words');
   await click('encryption_check_recovery');
-  expect(byTestId('encryption_recovery_error')?.textContent).toContain('non corrispondono');
+  expect(byTestId('encryption_recovery_error')?.textContent).toContain('non corrisponde');
 
   delete answers['cipher-check-recovery'];
   await type('encryption_recovery_words', WORDS.join(' '));

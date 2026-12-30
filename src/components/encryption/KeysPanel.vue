@@ -26,7 +26,6 @@ const { t } = useI18n();
 <template>
   <div class="surface_card page_panel" data-testid="encryption_keys">
     <h2>{{ t.encryption.keys }}</h2>
-    <p class="muted">{{ t.encryption.keysNote }}</p>
 
     <PanelRow class="key_part" :title="t.encryption.defaultKey" :note="t.encryption.defaultKeyNote">
       <button
@@ -66,7 +65,8 @@ const { t } = useI18n();
         data-testid="encryption_enter_words"
         @click="emit('enterWords')"
       >
-        {{ t.encryption.enterWords }}
+        <NasIcon :svg="downloadIcon" />
+        {{ t.encryption.downloadDefault }}
       </button>
     </PanelRow>
   </div>

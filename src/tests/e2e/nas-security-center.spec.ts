@@ -486,7 +486,7 @@ test('the encryption engine is installed, activated and its words are checked', 
   await app.getByTestId('encryption_to_verify').click();
   await app.getByTestId('encryption_verify_words').fill('parola1 parola2');
   await app.getByTestId('encryption_check_words').click();
-  await expect(app.getByTestId('encryption_verify_error')).toContainText('non formano');
+  await expect(app.getByTestId('encryption_verify_error')).toContainText('non è valida');
   const words = Array.from({ length: 24 }, (_, index) => `parola${index + 1}`).join(' ');
   await app.getByTestId('encryption_verify_words').fill(words);
   await app.getByTestId('encryption_check_words').click();
