@@ -2,6 +2,12 @@
 
 All notable changes to nas-security-center are documented in this file.
 
+## [0.9.14]
+
+### Fixed
+
+- Update @valeriogc/nas-base-app to version 0.9.8 and improve localization strings.
+
 ## [0.9.13]
 
 ### Added
